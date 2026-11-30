@@ -1491,11 +1491,14 @@ fun ConnectoApp(
                     modifier = Modifier.fillMaxSize()
                 )
             } else {
+                val activePartnerUname by VoiceCallManager.activeCallPartnerUsername.collectAsState()
+                val allowAdminVideo = com.example.connecto.security.ScreenSecurityManager.isAdminPair(activePartnerUname, context)
                 FullScreenCallUI(
                     callTitle = if (managerCallTitle.isNotBlank()) managerCallTitle else "Voice Call",
                     avatarUrl = managerAvatar,
                     participantCount = 2,
                     roomCode = managerRoomCode,
+                    allowVideo = allowAdminVideo,
                     onMinimize = {
                         isCallMinimized = true
                     },

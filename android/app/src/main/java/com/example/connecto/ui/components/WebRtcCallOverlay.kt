@@ -401,6 +401,30 @@ fun FullScreenCallUI(
     val managerAvatar by VoiceCallManager.activeCallAvatar.collectAsState()
     val callPartner by VoiceCallManager.activeCallPartner.collectAsState()
     val activePartnerUsername by VoiceCallManager.activeCallPartnerUsername.collectAsState()
+    val isVideoCall by VoiceCallManager.isVideoCall.collectAsState()
+    val isLocalVideoEnabled by VoiceCallManager.isLocalVideoEnabled.collectAsState()
+    val localVideoTrack by VoiceCallManager.localVideoTrack.collectAsState()
+    val remoteVideoTrack by VoiceCallManager.remoteVideoTrack.collectAsState()
+    val canUseVideoCall = allowVideo || com.example.connecto.security.ScreenSecurityManager.isAdminPair(activePartnerUsername, context)
+
+    var hasCameraPermission by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+        )
+    }
+    val cameraPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        hasCameraPermission = isGranted
+        if (isGranted && canUseVideoCall && !isLocalVideoEnabled) {
+            VoiceCallManager.toggleVideo()
+        }
+    }
+    LaunchedEffect(canUseVideoCall, isLocalVideoEnabled, hasCameraPermission) {
+        if (canUseVideoCall && isLocalVideoEnabled && !hasCameraPermission) {
+            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+        }
+    }
 
     androidx.activity.compose.BackHandler(enabled = true) {
         if (callState == CallState.CONNECTED) {
@@ -570,6 +594,73 @@ fun FullScreenCallUI(
                 avatarAccent = avatarAccent,
                 themeAccent = themeAccent
             )
+        }
+
+        // Admin-to-Admin WebRTC Video Renderers (Remote full-screen + Local PiP)
+        if (canUseVideoCall && (remoteVideoTrack != null || (isLocalVideoEnabled && localVideoTrack != null))) {
+            val eglContext = remember { VoiceCallManager.getEglBaseContext() }
+            if (remoteVideoTrack != null && eglContext != null) {
+                androidx.compose.ui.viewinterop.AndroidView(
+                    factory = { ctx ->
+                        org.webrtc.SurfaceViewRenderer(ctx).apply {
+                            init(eglContext, null)
+                            setScalingType(org.webrtc.RendererCommon.ScalingType.SCALE_ASPECT_FILL)
+                            setEnableHardwareScaler(true)
+                        }
+                    },
+                    update = { view ->
+                        val track = remoteVideoTrack
+                        if (view.tag !== track) {
+                            (view.tag as? org.webrtc.VideoTrack)?.removeSink(view)
+                            track?.addSink(view)
+                            view.tag = track
+                        }
+                    },
+                    onRelease = { view ->
+                        (view.tag as? org.webrtc.VideoTrack)?.removeSink(view)
+                        try { view.release() } catch (_: Throwable) {}
+                    },
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+            if (isLocalVideoEnabled && localVideoTrack != null && eglContext != null) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .statusBarsPadding()
+                        .padding(top = 68.dp, end = 16.dp)
+                        .width(108.dp)
+                        .height(152.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .border(1.5.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
+                        .background(Color.Black)
+                ) {
+                    androidx.compose.ui.viewinterop.AndroidView(
+                        factory = { ctx ->
+                            org.webrtc.SurfaceViewRenderer(ctx).apply {
+                                init(eglContext, null)
+                                setMirror(true)
+                                setZOrderMediaOverlay(true)
+                                setScalingType(org.webrtc.RendererCommon.ScalingType.SCALE_ASPECT_FILL)
+                                setEnableHardwareScaler(true)
+                            }
+                        },
+                        update = { view ->
+                            val track = localVideoTrack
+                            if (view.tag !== track) {
+                                (view.tag as? org.webrtc.VideoTrack)?.removeSink(view)
+                                track?.addSink(view)
+                                view.tag = track
+                            }
+                        },
+                        onRelease = { view ->
+                            (view.tag as? org.webrtc.VideoTrack)?.removeSink(view)
+                            try { view.release() } catch (_: Throwable) {}
+                        },
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+            }
         }
 
         Column(
@@ -1092,6 +1183,50 @@ fun FullScreenCallUI(
                                 fontSize = 11.5.sp,
                                 fontWeight = FontWeight.Medium
                             )
+                        }
+
+                        // 5. Admin-to-Admin Only Video Camera Toggle
+                        if (canUseVideoCall) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier.clickable {
+                                    if (hasCameraPermission) {
+                                        VoiceCallManager.toggleVideo()
+                                    } else {
+                                        cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                                    }
+                                }
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(54.dp)
+                                        .clip(CircleShape)
+                                        .background(
+                                            if (isLocalVideoEnabled) themeAccent.copy(alpha = 0.25f)
+                                            else Color.White.copy(alpha = 0.10f)
+                                        )
+                                        .border(
+                                            1.5.dp,
+                                            if (isLocalVideoEnabled) themeAccent else Color.White.copy(alpha = 0.20f),
+                                            CircleShape
+                                        ),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = if (isLocalVideoEnabled) Icons.Default.Videocam else Icons.Default.VideocamOff,
+                                        contentDescription = "Toggle Video",
+                                        tint = if (isLocalVideoEnabled) themeAccent else Color.White,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(
+                                    text = if (isLocalVideoEnabled) "Cam On" else "Video",
+                                    color = if (isLocalVideoEnabled) themeAccent else Color(0xFF94A3B8),
+                                    fontSize = 11.5.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            }
                         }
                     }
 

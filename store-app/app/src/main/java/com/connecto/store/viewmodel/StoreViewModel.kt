@@ -964,6 +964,28 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
             ),
             isEssential = false,
             updatedAt = "2026-10-30T11:45:00Z"
+        ),
+        StoreApp(
+            id = "pspgenerator",
+            packageName = "com.app.pspgenerator",
+            name = "PSP Generator",
+            badge = "Passport Photo Studio",
+            tagline = "Instant 300 DPI passport-size photos with full orientation & print sheets",
+            description = "Create official passport-size photos from any gallery or camera image. Supports US/India 2x2 in, UK/EU 35x45 mm, Canada 50x70 mm, Japan/China 33x48 mm, and custom mm sizes with Portrait/Landscape frame orientation, 90-degree rotation, flip, straighten, biometric guides, and 4x6 or A4 printable sheets.",
+            category = "Photography",
+            versionName = "1.0.0",
+            versionCode = 1,
+            sizeFormatted = "11.7 MB",
+            downloadUrl = "https://connecto.fun/downloads/psp-generator.apk",
+            accentColor = "#2563EB",
+            changelog = listOf(
+                "Initial Release v1.0.0: Automatic EXIF orientation normalization on photo import from Gallery or Camera.",
+                "Official 300 DPI Passport Presets: UK/EU (35x45 mm), US/India (2x2 in), India Visa (35x35 mm), Canada (50x70 mm), Japan/China (33x48 mm), and Custom mm.",
+                "Full Orientation & Framing Controls: Portrait/Landscape frame toggle, +/-90 degree rotation, Horizontal/Vertical flip, -45 to +45 degree straighten, pinch-to-zoom, pan, and biometric head/eye guides.",
+                "Print-Ready Export: Save single 300 DPI JPG/PNG or auto-tiled 4x6 in and A4 printable sheets with crop marks."
+            ),
+            isEssential = false,
+            updatedAt = "2026-11-27T05:15:00Z"
         )
     )
 }

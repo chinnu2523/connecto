@@ -55,6 +55,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.automirrored.filled.CallMade
 import androidx.compose.material.icons.automirrored.filled.CallMissed
 import androidx.compose.material.icons.automirrored.filled.CallReceived
@@ -502,21 +503,26 @@ fun CallsScreen(
         }
     }
 
-    fun performDirectCall(sanitized: String, displayName: String = sanitized, avatarUrl: String? = null) {
+    fun performDirectCall(sanitized: String, displayName: String = sanitized, avatarUrl: String? = null, isVideo: Boolean = false) {
         val targetUser = sanitized.trim().removePrefix("@")
         val finalDisplayName = if (displayName.isNotBlank() && !displayName.equals(targetUser, ignoreCase = true)) {
             displayName
         } else {
             targetUser
         }
-        activeCallTitle = "Voice Call with $finalDisplayName"
+        val friendIsAdminFlag = ConnectoApiClient.cachedFriends.find {
+            it.friendUsername.equals(targetUser, ignoreCase = true)
+        }?.isAdmin == true
+        val allowedVideo = isVideo && com.example.connecto.security.ScreenSecurityManager.isAdminPair(targetUser, context, friendIsAdminFlag)
+        activeCallTitle = if (allowedVideo) "Video Call with $finalDisplayName" else "Voice Call with $finalDisplayName"
         activeCallParticipants = 2
         activeCallRoomCode = null
         isInActiveCall = true
         VoiceCallManager.start1on1Call(
             targetUsername = targetUser,
             targetDisplayName = finalDisplayName,
-            avatarUrl = avatarUrl
+            avatarUrl = avatarUrl,
+            isVideo = allowedVideo
         )
     }
 
@@ -588,7 +594,7 @@ fun CallsScreen(
         }
     }
 
-    fun initiateDirectCall(target: String, displayName: String = target, avatarUrl: String? = null) {
+    fun initiateDirectCall(target: String, displayName: String = target, avatarUrl: String? = null, isVideo: Boolean = false) {
         val sanitized = target.trim()
             .removePrefix("@")
             .removePrefix("1:1 Voice Call with ")
@@ -618,7 +624,7 @@ fun CallsScreen(
         }
 
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-            performDirectCall(sanitized, resolvedName, resolvedAvatar)
+            performDirectCall(sanitized, resolvedName, resolvedAvatar, isVideo = isVideo)
         } else {
             pendingCallTarget = sanitized
             pendingCallDisplayName = resolvedName
@@ -1258,6 +1264,37 @@ fun CallsScreen(
                                             // Single clean phone icon button on the right (#161822 circular fill in dark mode)
                                             val phoneButtonBg = if (colors.isDark) Color(0xFF161822) else Color(0xFFF1F5F9)
                                             val phoneIconTint = if (colors.isDark) Color(0xFFE2E8F0) else Color(0xFF1E293B)
+                                            val dialTarget = if (log.friendUsername.isNotBlank()) log.friendUsername else log.callerName
+                                            val callRowPeerIsAdmin = ConnectoApiClient.cachedFriends.find {
+                                                it.friendUsername.equals(dialTarget.trim().removePrefix("@"), ignoreCase = true)
+                                            }?.isAdmin == true
+                                            if (com.example.connecto.security.ScreenSecurityManager.isAdminPair(dialTarget, context, callRowPeerIsAdmin)) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .size(36.dp)
+                                                        .clip(CircleShape)
+                                                        .background(phoneButtonBg)
+                                                        .pressScaleEffect(
+                                                            onClick = {
+                                                                initiateDirectCall(
+                                                                    target = dialTarget,
+                                                                    displayName = log.callerName,
+                                                                    avatarUrl = log.avatarUrl,
+                                                                    isVideo = true
+                                                                )
+                                                            }
+                                                        ),
+                                                    contentAlignment = Alignment.Center
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Default.Videocam,
+                                                        contentDescription = "Video Call",
+                                                        tint = MaterialTheme.colorScheme.primary,
+                                                        modifier = Modifier.size(16.dp)
+                                                    )
+                                                }
+                                                Spacer(modifier = Modifier.width(8.dp))
+                                            }
                                             Box(
                                                 modifier = Modifier
                                                     .size(36.dp)
@@ -1265,7 +1302,6 @@ fun CallsScreen(
                                                     .background(phoneButtonBg)
                                                     .pressScaleEffect(
                                                         onClick = {
-                                                            val dialTarget = if (log.friendUsername.isNotBlank()) log.friendUsername else log.callerName
                                                             initiateDirectCall(
                                                                 target = dialTarget,
                                                                 displayName = log.callerName,

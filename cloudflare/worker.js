@@ -557,6 +557,156 @@ Sitemap: https://connecto.fun/sitemap.xml
       });
     }
 
+    // 3a-8. Cloudflare Edge Gateway for ShieldDNS APK
+    if (
+      cleanPath === "/download/shield-dns" ||
+      cleanPath === "/download/shielddns" ||
+      cleanPath === "/downloads/shield-dns.apk" ||
+      cleanPath === "/downloads/shielddns.apk" ||
+      cleanPath === "/shield-dns.apk" ||
+      cleanPath.includes("shield-dns") && cleanPath.endsWith(".apk")
+    ) {
+      try {
+        const canonicalShieldUrls = [
+          "https://github.com/chinnu2523/connecto/releases/download/v5.9.3/shield-dns.apk"
+        ];
+        const cache = caches.default;
+        const cacheKey = new Request("https://connecto.fun/downloads/shield-dns-v1.1.0-b2-prod.apk", { method: "GET" });
+        let cachedResp = await cache.match(cacheKey);
+        if (cachedResp) {
+          const res = new Response(cachedResp.body, cachedResp);
+          res.headers.set("CF-Cache-Status", "HIT");
+          res.headers.set("X-Connecto-CDN", "Cloudflare-Edge-Global-Cache");
+          res.headers.set("X-Connecto-Package", "com.app.shielddns");
+          res.headers.set("X-Connecto-App", "ShieldDNS");
+          res.headers.set("X-Connecto-Version", "v1.1.0");
+          res.headers.set("X-Connecto-Build", "2");
+          return res;
+        }
+
+        for (const targetUrl of canonicalShieldUrls) {
+          try {
+            let currentFetchUrl = targetUrl;
+            let upstreamResp = null;
+            for (let redirectCount = 0; redirectCount < 5; redirectCount++) {
+              const resp = await fetch(currentFetchUrl, {
+                redirect: "manual",
+                headers: { "User-Agent": "Connecto-Cloud-Worker/1.5.5" }
+              });
+              if (resp.status >= 300 && resp.status < 400) {
+                const loc = resp.headers.get("Location");
+                if (!loc) break;
+                currentFetchUrl = loc.startsWith("http") ? loc : new URL(loc, currentFetchUrl).toString();
+                continue;
+              }
+              upstreamResp = resp;
+              break;
+            }
+
+            if (upstreamResp && upstreamResp.ok) {
+              const downloadHeaders = new Headers();
+              downloadHeaders.set("Content-Type", "application/vnd.android.package-archive");
+              downloadHeaders.set("Content-Disposition", 'attachment; filename="shield-dns.apk"');
+              const cl = upstreamResp.headers.get("content-length");
+              if (cl) downloadHeaders.set("Content-Length", cl);
+              downloadHeaders.set("Cache-Control", "public, max-age=604800, s-maxage=604800, immutable");
+              downloadHeaders.set("Access-Control-Allow-Origin", "*");
+              downloadHeaders.set("X-Connecto-Package", "com.app.shielddns");
+              downloadHeaders.set("X-Connecto-App", "ShieldDNS");
+              downloadHeaders.set("X-Connecto-Version", "v1.1.0");
+              downloadHeaders.set("X-Connecto-Build", "2");
+              downloadHeaders.set("X-Connecto-CDN", "Cloudflare-Edge-Accelerated");
+
+              const responseToReturn = new Response(upstreamResp.body, {
+                status: 200,
+                headers: downloadHeaders
+              });
+              ctx.waitUntil(cache.put(cacheKey, responseToReturn.clone()));
+              return responseToReturn;
+            }
+          } catch (_) {}
+        }
+      } catch (err) {
+        console.error("ShieldDNS download fetch error:", err);
+      }
+      return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/v5.9.3/shield-dns.apk", 302);
+    }
+
+    // 3a-7. Cloudflare Edge Gateway for OmniReader APK
+    if (
+      cleanPath === "/download/omni-reader" ||
+      cleanPath === "/download/omnireader" ||
+      cleanPath === "/downloads/omni-reader.apk" ||
+      cleanPath === "/downloads/omnireader.apk" ||
+      cleanPath === "/omni-reader.apk" ||
+      cleanPath.includes("omni-reader") && cleanPath.endsWith(".apk")
+    ) {
+      try {
+        const canonicalOmniUrls = [
+          "https://github.com/chinnu2523/connecto/releases/download/v5.9.3/omni-reader.apk"
+        ];
+        const cache = caches.default;
+        const cacheKey = new Request("https://connecto.fun/downloads/omni-reader-v1.0.0-b1-prod.apk", { method: "GET" });
+        let cachedResp = await cache.match(cacheKey);
+        if (cachedResp) {
+          const res = new Response(cachedResp.body, cachedResp);
+          res.headers.set("CF-Cache-Status", "HIT");
+          res.headers.set("X-Connecto-CDN", "Cloudflare-Edge-Global-Cache");
+          res.headers.set("X-Connecto-Package", "com.app.omnireader");
+          res.headers.set("X-Connecto-App", "OmniReader");
+          res.headers.set("X-Connecto-Version", "v1.0.0");
+          res.headers.set("X-Connecto-Build", "1");
+          return res;
+        }
+
+        for (const targetUrl of canonicalOmniUrls) {
+          try {
+            let currentFetchUrl = targetUrl;
+            let upstreamResp = null;
+            for (let redirectCount = 0; redirectCount < 5; redirectCount++) {
+              const resp = await fetch(currentFetchUrl, {
+                redirect: "manual",
+                headers: { "User-Agent": "Connecto-Cloud-Worker/1.5.5" }
+              });
+              if (resp.status >= 300 && resp.status < 400) {
+                const loc = resp.headers.get("Location");
+                if (!loc) break;
+                currentFetchUrl = loc.startsWith("http") ? loc : new URL(loc, currentFetchUrl).toString();
+                continue;
+              }
+              upstreamResp = resp;
+              break;
+            }
+
+            if (upstreamResp && upstreamResp.ok) {
+              const downloadHeaders = new Headers();
+              downloadHeaders.set("Content-Type", "application/vnd.android.package-archive");
+              downloadHeaders.set("Content-Disposition", 'attachment; filename="omni-reader.apk"');
+              const cl = upstreamResp.headers.get("content-length");
+              if (cl) downloadHeaders.set("Content-Length", cl);
+              downloadHeaders.set("Cache-Control", "public, max-age=604800, s-maxage=604800, immutable");
+              downloadHeaders.set("Access-Control-Allow-Origin", "*");
+              downloadHeaders.set("X-Connecto-Package", "com.app.omnireader");
+              downloadHeaders.set("X-Connecto-App", "OmniReader");
+              downloadHeaders.set("X-Connecto-Version", "v1.0.0");
+              downloadHeaders.set("X-Connecto-Build", "1");
+              downloadHeaders.set("X-Connecto-CDN", "Cloudflare-Edge-Accelerated");
+
+              const responseToReturn = new Response(upstreamResp.body, {
+                status: 200,
+                headers: downloadHeaders
+              });
+              ctx.waitUntil(cache.put(cacheKey, responseToReturn.clone()));
+              return responseToReturn;
+            }
+          } catch (_) {}
+        }
+      } catch (err) {
+        console.error("OmniReader download fetch error:", err);
+      }
+      return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/v5.9.3/omni-reader.apk", 302);
+    }
+
     // 3a-6. Cloudflare Edge Gateway for PSP Generator APK
     if (
       cleanPath === "/download/psp-generator" ||
@@ -733,19 +883,19 @@ Sitemap: https://connecto.fun/sitemap.xml
     )) {
       try {
         const canonicalApkUrls = [
+          "https://github.com/chinnu2523/connecto/releases/download/v5.9.4/connecto-fun.apk",
           "https://github.com/chinnu2523/connecto/releases/download/v5.9.3/connecto-fun.apk",
-          "https://github.com/chinnu2523/connecto/releases/download/v5.9.2/connecto-fun.apk",
           "https://github.com/chinnu2523/connecto/releases/latest/download/connecto-fun.apk"
         ];
         const cache = caches.default;
-        const cacheKey = new Request("https://connecto.fun/downloads/connecto-fun-v5.9.3-b211-prod.apk", { method: "GET" });
+        const cacheKey = new Request("https://connecto.fun/downloads/connecto-fun-v5.9.4-b212-prod.apk", { method: "GET" });
         let cachedResp = await cache.match(cacheKey);
         if (cachedResp) {
           const res = new Response(cachedResp.body, cachedResp);
           res.headers.set("CF-Cache-Status", "HIT");
           res.headers.set("X-Connecto-CDN", "Cloudflare-Edge-Global-Cache");
-          res.headers.set("X-Connecto-Version", "v5.9.3");
-          res.headers.set("X-Connecto-Build", "211");
+          res.headers.set("X-Connecto-Version", "v5.9.4");
+          res.headers.set("X-Connecto-Build", "212");
           return res;
         }
 
@@ -781,8 +931,8 @@ Sitemap: https://connecto.fun/sitemap.xml
               if (cl) downloadHeaders.set("Content-Length", cl);
               downloadHeaders.set("Cache-Control", "public, max-age=604800, s-maxage=604800, immutable");
               downloadHeaders.set("Access-Control-Allow-Origin", "*");
-              downloadHeaders.set("X-Connecto-Version", "v5.9.3");
-              downloadHeaders.set("X-Connecto-Build", "211");
+              downloadHeaders.set("X-Connecto-Version", "v5.9.4");
+              downloadHeaders.set("X-Connecto-Build", "212");
               downloadHeaders.set("X-Connecto-CDN", "Cloudflare-Edge-Accelerated");
 
               const responseToReturn = new Response(upstreamResp.body, {
@@ -2460,15 +2610,16 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
         tagline: "Private encrypted messaging, calls & workspaces",
         description: "Ultra-secure end-to-end encrypted direct messaging, crystal-clear voice/video calls, custom workspace channels, and offline data sync.",
         category: "Communication",
-        version_name: "5.9.3",
-        version_code: 211,
-        size_bytes: 38500254,
+        version_name: "5.9.4",
+        version_code: 212,
+        size_bytes: 38516849,
         size_formatted: "36.7 MB",
-        sha256: "00c6a798a63d24c8e367988a919b5f7668b7b9d2ad904572c3165363fb293714",
+        sha256: "cab3fefe46ca8359a7b5f521cab9e91859a1e2049fc3e385d507186a3585ca40",
         download_url: "https://connecto.fun/downloads/connecto-fun.apk",
         icon_url: "https://connecto.fun/static/favicon.svg",
         accent_color: "#FFFFFF",
         changelog: [
+          "Admin-to-Admin Direct Chat Image Sharing & WebRTC Video Calling (v5.9.4): Added direct chat photo sharing and 1:1 WebRTC video calling exclusively for administrator-to-administrator conversations, enforced on both client UI and Cloudflare Worker.",
           "Security Hardening Release (v5.8.18): Removed WebSocket session tokens from URL query strings in favor of Authorization Bearer headers, removed non-loopback cleartext HTTP exceptions from network_security_config, and removed all hardcoded fallback passwords on the edge login gateway.",
           "0ms Optimistic Voice Call UI & Clean Calling Tab (v5.8.17): Eliminated the 2-4 second UI freeze when tapping Call by moving synchronous AudioManager HAL IPC, SQLite avatar fallback, WebRTC factory initialization (preWarmAudio), and foreground service setup off the main thread onto Dispatchers.IO/webrtcDispatcher. Flips CallState.OUTGOING_RINGING in <1ms for instantaneous Frame-1 Call UI rendering, removed developer diagnostic pill clutter from the full-screen call view, and cleaned legacy filter strings from the Calls tab.",
           "Voice Call Packet Latency, Jitter Buffer & TURN Relay Fix (v5.8.16): Eliminated multi-second voice latency and burst packet loss during calls by adding 16KB TCP WebSocket queue backpressure, 40ms frame batching with sequence/timestamp tracking, off-thread audio decoding (ConnectoVoiceDecode), an adaptive 10-frame jitter buffer with Packet Loss Concealment (PLC), and PERFORMANCE_MODE_LOW_LATENCY AudioTrack output. Restored TURN relay fallback on carrier 4G/5G NAT, synchronized Voice Isolation DSP, and cleanly stopped fallback AudioTrack upon WebRTC P2P handover. Fixed false Server Maintenance prompts by correcting Cloudflare edge origin health probing and adding vivek551 full administrator parity.",
@@ -2726,6 +2877,57 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
           { url: "https://connecto.fun/static/img/previews/pspgenerator_3.png", caption: "4×6 & A4 Printable Sheets", tag: "PRINT" }
         ],
         updated_at: "2026-11-27T05:15:00Z"
+      },
+      {
+        id: "omnireader",
+        package_name: "com.app.omnireader",
+        name: "OmniReader",
+        badge: "Universal Offline Reader",
+        tagline: "100% offline universal file viewer for PDF, PPT/PPTX, XML, Docs, Code & Hex",
+        description: "Open and read any file completely offline with zero internet permissions. Includes native PDF page rendering & text extraction, PowerPoint (.pptx/.ppt) slide deck & speaker notes viewer, Word (.docx/.doc), Excel/CSV multi-sheet grids, collapsible XML & JSON tree explorers, offline HTML/SVG & Markdown rendering, Archive (.zip/.apk/.jar) explorer with nested file opening, media playback, and a paginated Hex & Strings inspector for any binary file.",
+        category: "Productivity",
+        version_name: "1.0.0",
+        version_code: 1,
+        size_bytes: 20737246,
+        size_formatted: "19.8 MB",
+        sha256: "c5a73b1aba562a6229246ae59a03fc0ce6515b15f80a9f7f96b8abef62dc61a4",
+        download_url: "https://connecto.fun/downloads/omni-reader.apk",
+        icon_url: "https://connecto.fun/static/omni_reader_logo.png",
+        accent_color: "#10B981",
+        changelog: [
+          "Initial Release v1.0.0: 100% offline universal file reader with zero INTERNET permission.",
+          "Documents & Presentations: Native PDF page renderer with color inversion & text extraction; PPTX & legacy PPT slide deck viewer with speaker notes; DOCX, Markdown, XLSX & CSV viewers.",
+          "Structured & Code: Collapsible XML & JSON tree explorers, pretty-printing, offline sandboxed HTML/SVG preview, and line-numbered source code viewer with in-file search.",
+          "Archives & Universal Hex Fallback: Browse ZIP/APK/JAR/EPUB archives and open nested files directly, plus paginated Hex Dump, printable Strings extractor, and SHA-256 inspector for any file type."
+        ],
+        is_essential: false,
+        screenshots: [],
+        updated_at: "2026-11-30T20:00:00Z"
+      },
+      {
+        id: "shielddns",
+        package_name: "com.app.shielddns",
+        name: "ShieldDNS",
+        badge: "VPN & DNS Ad Blocker",
+        tagline: "System-wide VPN & DNS ad blocker with encrypted DoH and live query log",
+        description: "Block ads, trackers, telemetry, and malware across every app and browser on your Android phone with zero root required. Uses a local split-tunnel DNS VPN with instant 0.0.0.0/NXDOMAIN filtering, encrypted DNS-over-HTTPS (Cloudflare, AdGuard, Quad9, Google), live DNS activity log with 1-tap allow/block, community blocklist updates, Quick Settings tile, auto-start on boot, and per-app bypass.",
+        category: "Utilities",
+        version_name: "1.1.0",
+        version_code: 2,
+        size_bytes: 12266470,
+        size_formatted: "11.7 MB",
+        sha256: "44f4c587228b1fec7df0d7641738088c0d29109fd878c7937d513ac72a1ad564",
+        download_url: "https://connecto.fun/downloads/shield-dns.apk",
+        icon_url: "https://connecto.fun/static/shield_dns_logo.png",
+        accent_color: "#10B981",
+        changelog: [
+          "v1.1.0 Zero-Latency & In-App Upgrade: Added in-memory DNS response cache (0ms for repeated queries) and defaulted to ultra-fast protected UDP DNS with fixed 16-thread pool.",
+          "IPv6 Dual-Stack Leak Protection: Full IPv6 UDP/DNS packet codec and virtual IPv6 DNS routing so in-app SDKs and WebViews cannot bypass via IPv6.",
+          "YouTube Ad Auto-Skip & Expanded In-App Blocklists: Added optional YouTube Ad Auto-Skip Accessibility shield to skip in-app YouTube video ads instantly alongside expanded mobile ad SDK blocklists."
+        ],
+        is_essential: false,
+        screenshots: [],
+        updated_at: "2026-11-30T20:08:00Z"
       }
     ];
 
@@ -4938,6 +5140,37 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
 
       const isBanner = path.includes("banner") || uploadPurpose === "banner";
       const isAvatar = path.includes("avatar") || uploadPurpose === "avatar" || path.includes("/me/avatar");
+      const isChatImage = uploadPurpose === "chat_image" || uploadPurpose === "dm_image";
+
+      if (isChatImage) {
+        const callerClean = (caller.username || "").toLowerCase().trim().replace(/^@/, "");
+        const isCallerAdmin = Boolean(caller.is_admin) || ["chinnu14754x", "chinnu", "vivek551", "connecto_admin"].includes(callerClean);
+        if (!isCallerAdmin) {
+          return jsonResponse({ error: "Forbidden: Direct chat image upload is restricted to administrators." }, 403);
+        }
+        if (env.DB) {
+          await env.DB.prepare(
+            "CREATE TABLE IF NOT EXISTS chat_media (id TEXT PRIMARY KEY, mime_type TEXT NOT NULL, data_url TEXT NOT NULL, uploader TEXT NOT NULL, created_at TEXT DEFAULT (datetime('now')))"
+          ).run();
+          const mediaId = "img_" + Math.random().toString(36).substring(2, 12) + "_" + Date.now().toString(36);
+          const mimeMatch = dataUrl.match(/^data:([^;]+);base64,/i);
+          const mimeType = (mimeMatch ? mimeMatch[1] : "image/jpeg").toLowerCase();
+          const ext = mimeType.includes("png") ? "png" : (mimeType.includes("webp") ? "webp" : (mimeType.includes("gif") ? "gif" : "jpg"));
+          await env.DB.prepare(
+            "INSERT INTO chat_media (id, mime_type, data_url, uploader) VALUES (?, ?, ?, ?)"
+          ).bind(mediaId, mimeType, dataUrl, callerClean).run();
+          const mediaUrl = `${url.origin}/api/media/${mediaId}.${ext}`;
+          return jsonResponse({
+            status: "ok",
+            success: true,
+            message: "Chat image uploaded successfully",
+            url: mediaUrl,
+            file_url: mediaUrl,
+            secure_url: mediaUrl,
+            filename: `${mediaId}.${ext}`
+          });
+        }
+      }
 
       // Only mutate user profile photo if this upload was EXPLICITLY an avatar or banner upload.
       // General file uploads (chat message attachments, group/channel icons, shared media) must NOT mutate the caller's profile photo.
@@ -4976,6 +5209,41 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
       });
     } catch (err) {
       return jsonResponse({ error: "Upload failed at cloud edge: " + err.message }, 500);
+    }
+  }
+
+  // 6b. Serve uploaded chat media by ID: GET /api/media/:id
+  if (method === "GET" && path.startsWith("/api/media/")) {
+    try {
+      const rawSeg = path.slice("/api/media/".length).trim();
+      const mediaId = rawSeg.replace(/\.(jpg|jpeg|png|webp|gif)$/i, "");
+      if (!mediaId || !env.DB) {
+        return jsonResponse({ error: "Media not found" }, 404);
+      }
+      const row = await env.DB.prepare("SELECT mime_type, data_url FROM chat_media WHERE id = ? LIMIT 1").bind(mediaId).first();
+      if (!row || !row.data_url) {
+        return jsonResponse({ error: "Media not found" }, 404);
+      }
+      const commaIdx = row.data_url.indexOf(",");
+      if (commaIdx === -1) {
+        return jsonResponse({ error: "Corrupt media data" }, 500);
+      }
+      const b64 = row.data_url.slice(commaIdx + 1);
+      const binStr = atob(b64);
+      const bytes = new Uint8Array(binStr.length);
+      for (let i = 0; i < binStr.length; i++) {
+        bytes[i] = binStr.charCodeAt(i);
+      }
+      return new Response(bytes, {
+        status: 200,
+        headers: {
+          "Content-Type": row.mime_type || "image/jpeg",
+          "Cache-Control": "public, max-age=31536000, immutable",
+          ...corsHeaders
+        }
+      });
+    } catch (err) {
+      return jsonResponse({ error: "Failed to serve media: " + err.message }, 500);
     }
   }
 
@@ -5301,7 +5569,7 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
 
           const onlineSet = await getOnlineUsersFromRealtime(env);
           const res = await env.DB.prepare(`
-            SELECT DISTINCT u.id, u.username, u.display_name, u.avatar_url, u.banner_url, u.bio, u.is_online, u.is_stealth, u.hide_online, u.hide_last_seen, u.last_seen, u.updated_at
+            SELECT DISTINCT u.id, u.username, u.display_name, u.avatar_url, u.banner_url, u.bio, u.is_online, u.is_stealth, u.hide_online, u.hide_last_seen, u.last_seen, u.updated_at, u.is_admin
             FROM friendships f
             JOIN users u ON (f.friend_id = u.id AND f.user_id = ?) OR (f.user_id = u.id AND f.friend_id = ?)
             WHERE f.status = 'accepted' AND u.id != ?
@@ -5376,6 +5644,7 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
                 is_online: effectiveOnline,
                 last_seen: effectiveLastSeen,
                 is_stealth: targetHideOnline || targetHideLastSeen,
+                is_admin: Boolean(r.is_admin || ["chinnu14754x", "chinnu", "vivek551", "connecto_admin"].includes(rUserClean)),
                 bio: r.bio || "Connecto friend",
                 last_message: lastMsgText,
                 last_timestamp: lastMsgTime,
@@ -6873,6 +7142,20 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
           return jsonResponse({ error: "Forbidden: You are not a participant in this conversation." }, 403);
         }
         dmRecipient = lowerParts.find(p => p !== cleanSender) || (body.recipient || body.target || "").toLowerCase().trim().replace(/^@/, "");
+
+        const isImageMsg = rawContent.includes("/api/media/") || rawContent.startsWith("data:image/") || (body.attachments && body.attachments.type === "image");
+        if (isImageMsg) {
+          const ADMIN_SET = new Set(["chinnu14754x", "chinnu", "vivek551", "connecto_admin"]);
+          const senderIsAdmin = Boolean(sender.is_admin) || ADMIN_SET.has(cleanSender);
+          let recipientIsAdmin = ADMIN_SET.has((dmRecipient || "").toLowerCase().trim());
+          if (!recipientIsAdmin && dmRecipient && env.DB) {
+            const recCheck = await env.DB.prepare("SELECT is_admin FROM users WHERE lower(username) = ? OR id = ? LIMIT 1").bind(dmRecipient, dmRecipient).first().catch(() => null);
+            recipientIsAdmin = Boolean(recCheck?.is_admin);
+          }
+          if (!senderIsAdmin || !recipientIsAdmin) {
+            return jsonResponse({ error: "Forbidden: Image sharing in direct chat is strictly restricted to admin-to-admin conversations." }, 403);
+          }
+        }
       }
 
       // SEC-W5-06 FIX: Enforce membership checks on group message posting (grp-*)
@@ -12332,6 +12615,10 @@ export class ConnectoRealtimeRoom {
           const target = (data.target || data.target_user || data.target_user_id || "").toLowerCase().trim().replace(/^@/, "");
           const callId = data.call_id || data.room_id || "call_" + Math.random().toString(36).substring(2, 9);
           const callerAvatar = data.avatar || meta.avatar || "👾";
+          const ADMIN_CALL_SET = new Set(["chinnu14754x", "chinnu", "vivek551", "connecto_admin"]);
+          const callerClean = (meta.username || "").toLowerCase().trim().replace(/^@/, "");
+          const targetClean = (target || "").toLowerCase().trim().replace(/^@/, "");
+          const isAdminVideoAllowed = Boolean(data.is_video) && ADMIN_CALL_SET.has(callerClean) && ADMIN_CALL_SET.has(targetClean);
 
           this.pendingCalls.set(callId, {
             callId,
@@ -12339,6 +12626,7 @@ export class ConnectoRealtimeRoom {
             callerName: meta.displayName,
             callerAvatar,
             target,
+            isVideo: isAdminVideoAllowed,
             status: "ringing",
             createdAt: Date.now()
           });
@@ -12354,6 +12642,7 @@ export class ConnectoRealtimeRoom {
             caller_name: meta.displayName,
             caller_avatar: callerAvatar,
             avatar: callerAvatar,
+            is_video: isAdminVideoAllowed,
             timestamp: new Date().toISOString()
           };
 
@@ -12361,8 +12650,8 @@ export class ConnectoRealtimeRoom {
           this.addNotification(target, {
             id: "call_" + callId,
             type: "call_invite",
-            title: "Incoming Voice Call",
-            content: `${meta.displayName} is calling you`,
+            title: isAdminVideoAllowed ? "Incoming Video Call" : "Incoming Voice Call",
+            content: isAdminVideoAllowed ? `${meta.displayName} is video calling you` : `${meta.displayName} is calling you`,
             sender_username: meta.username,
             sender_avatar: callerAvatar,
             reference_id: callId

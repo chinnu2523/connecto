@@ -80,6 +80,14 @@ import org.webrtc.SdpObserver
 import org.webrtc.SessionDescription
 import org.webrtc.audio.JavaAudioDeviceModule
 import org.webrtc.audio.AudioDeviceModule
+import org.webrtc.Camera2Enumerator
+import org.webrtc.CameraVideoCapturer
+import org.webrtc.DefaultVideoDecoderFactory
+import org.webrtc.DefaultVideoEncoderFactory
+import org.webrtc.EglBase
+import org.webrtc.SurfaceTextureHelper
+import org.webrtc.VideoSource
+import org.webrtc.VideoTrack
 
 enum class CallState {
     IDLE,
@@ -308,6 +316,37 @@ object VoiceCallManager {
     // WebRTC call stats (RTT, jitter, etc.) — updated every 2s during a connected call
     private val _callStats = MutableStateFlow<CallStatsDto?>(null)
     val callStats: StateFlow<CallStatsDto?> = _callStats.asStateFlow()
+
+    // Admin-to-Admin Video Call State & Tracks
+    private val _isVideoCall = MutableStateFlow(false)
+    val isVideoCall: StateFlow<Boolean> = _isVideoCall.asStateFlow()
+
+    private val _isLocalVideoEnabled = MutableStateFlow(false)
+    val isLocalVideoEnabled: StateFlow<Boolean> = _isLocalVideoEnabled.asStateFlow()
+
+    private val _localVideoTrack = MutableStateFlow<VideoTrack?>(null)
+    val localVideoTrack: StateFlow<VideoTrack?> = _localVideoTrack.asStateFlow()
+
+    private val _remoteVideoTrack = MutableStateFlow<VideoTrack?>(null)
+    val remoteVideoTrack: StateFlow<VideoTrack?> = _remoteVideoTrack.asStateFlow()
+
+    private var eglBase: EglBase? = null
+    private var videoCapturer: CameraVideoCapturer? = null
+    private var surfaceTextureHelper: SurfaceTextureHelper? = null
+    private var localVideoSource: VideoSource? = null
+    private var localVideoTrackInstance: VideoTrack? = null
+    private val pcsWithLocalVideoTrack = Collections.newSetFromMap(ConcurrentHashMap<PeerConnection, Boolean>())
+
+    fun getEglBaseContext(): EglBase.Context? {
+        if (eglBase == null) {
+            try {
+                eglBase = EglBase.create()
+            } catch (t: Throwable) {
+                Log.w(TAG, "Failed to create EglBase: ${t.message}")
+            }
+        }
+        return eglBase?.eglBaseContext
+    }
 
     // WebSocket
     private val okHttpClient by lazy {
@@ -1114,11 +1153,17 @@ object VoiceCallManager {
             }
 
             val adm = admBuilder.createAudioDeviceModule()
+            val eglCtx = getEglBaseContext()
             val options = PeerConnectionFactory.Options()
-            peerConnectionFactory = PeerConnectionFactory.builder()
+            val factoryBuilder = PeerConnectionFactory.builder()
                 .setOptions(options)
                 .setAudioDeviceModule(adm)
-                .createPeerConnectionFactory()
+            if (eglCtx != null) {
+                factoryBuilder
+                    .setVideoEncoderFactory(DefaultVideoEncoderFactory(eglCtx, true, true))
+                    .setVideoDecoderFactory(DefaultVideoDecoderFactory(eglCtx))
+            }
+            peerConnectionFactory = factoryBuilder.createPeerConnectionFactory()
             Log.d(TAG, "PeerConnectionFactory initialized successfully with JavaAudioDeviceModule (AEC=$hasAec, NS=$hasNs)")
         } catch (t: Throwable) {
             Log.e(TAG, "Failed to initialize PeerConnectionFactory: ${t.message}", t)
@@ -1212,6 +1257,109 @@ object VoiceCallManager {
             } catch (e: Exception) {
                 Log.e(TAG, "Failed adding local audio track: ${e.message}")
             }
+        }
+        if (_isLocalVideoEnabled.value && isAdminVideoAllowedForActiveCall()) {
+            ensureLocalVideoTrackAttached(pc)
+        }
+    }
+
+    private fun isAdminVideoAllowedForActiveCall(): Boolean {
+        val partner = _activeCallPartnerUsername.value ?: _incomingCall.value?.callerUsername ?: return false
+        return com.example.connecto.security.ScreenSecurityManager.isAdminPair(partner, appContext)
+    }
+
+    private fun startLocalVideo() {
+        if (!isAdminVideoAllowedForActiveCall()) return
+        val ctx = appContext ?: return
+        if (androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.CAMERA) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            Log.w(TAG, "startLocalVideo skipped: CAMERA permission not granted")
+            return
+        }
+        if (localVideoTrackInstance != null) {
+            localVideoTrackInstance?.setEnabled(true)
+            _localVideoTrack.value = localVideoTrackInstance
+            return
+        }
+        try {
+            initWebRtcFactory(ctx)
+            val factory = peerConnectionFactory ?: return
+            val eglCtx = getEglBaseContext() ?: return
+            val enumerator = Camera2Enumerator(ctx)
+            val deviceNames = enumerator.deviceNames
+            val frontCam = deviceNames.firstOrNull { enumerator.isFrontFacing(it) } ?: deviceNames.firstOrNull() ?: return
+            val capturer = enumerator.createCapturer(frontCam, null) ?: return
+            videoCapturer = capturer
+            val texHelper = SurfaceTextureHelper.create("ConnectoVideoCapture", eglCtx)
+            surfaceTextureHelper = texHelper
+            val vSource = factory.createVideoSource(capturer.isScreencast)
+            localVideoSource = vSource
+            capturer.initialize(texHelper, ctx, vSource.capturerObserver)
+            capturer.startCapture(720, 1280, 30)
+            val vTrack = factory.createVideoTrack("ARDAMSv0", vSource)
+            vTrack.setEnabled(true)
+            localVideoTrackInstance = vTrack
+            _localVideoTrack.value = vTrack
+            Log.d(TAG, "WebRTC local video track started ($frontCam)")
+        } catch (t: Throwable) {
+            Log.e(TAG, "Failed to start local video: ${t.message}", t)
+        }
+    }
+
+    private fun ensureLocalVideoTrackAttached(pc: PeerConnection) {
+        if (!isAdminVideoAllowedForActiveCall()) return
+        if (pcsWithLocalVideoTrack.contains(pc)) {
+            localVideoTrackInstance?.setEnabled(_isLocalVideoEnabled.value)
+            return
+        }
+        if (localVideoTrackInstance == null && _isLocalVideoEnabled.value) {
+            startLocalVideo()
+        }
+        localVideoTrackInstance?.let { vTrack ->
+            vTrack.setEnabled(_isLocalVideoEnabled.value)
+            try {
+                pc.addTrack(vTrack, listOf("ARDAMS"))
+                pcsWithLocalVideoTrack.add(pc)
+                Log.d(TAG, "Attached local video track (${vTrack.id()}) to PeerConnection")
+            } catch (t: Throwable) {
+                Log.w(TAG, "Failed adding local video track: ${t.message}")
+            }
+        }
+    }
+
+    fun toggleVideo() {
+        if (!isAdminVideoAllowedForActiveCall()) {
+            _isVideoCall.value = false
+            _isLocalVideoEnabled.value = false
+            return
+        }
+        val next = !_isLocalVideoEnabled.value
+        _isLocalVideoEnabled.value = next
+        if (next) _isVideoCall.value = true
+        scope.launch(webrtcDispatcher) {
+            try {
+                if (next) {
+                    startLocalVideo()
+                    for ((peerId, pc) in peerConnections) {
+                        if (!disposedPcs.contains(pc) && !pcsWithLocalVideoTrack.contains(pc)) {
+                            ensureLocalVideoTrackAttached(pc)
+                            initiateWebRtcOffer(peerId)
+                        }
+                    }
+                } else {
+                    localVideoTrackInstance?.setEnabled(false)
+                }
+            } catch (t: Throwable) {
+                Log.w(TAG, "toggleVideo error: ${t.message}")
+            }
+        }
+    }
+
+    fun switchCamera() {
+        if (!isAdminVideoAllowedForActiveCall()) return
+        try {
+            videoCapturer?.switchCamera(null)
+        } catch (t: Throwable) {
+            Log.w(TAG, "switchCamera error: ${t.message}")
         }
     }
 
@@ -1374,6 +1522,12 @@ object VoiceCallManager {
                                 track.setEnabled(true)
                                 track.setVolume(1.0)
                             } catch (_: Throwable) {}
+                        } else if (track is VideoTrack && isAdminVideoAllowedForActiveCall()) {
+                            try {
+                                track.setEnabled(true)
+                                _remoteVideoTrack.value = track
+                                _isVideoCall.value = true
+                            } catch (_: Throwable) {}
                         }
                     } catch (e: IllegalStateException) {
                         Log.w(TAG, "RtpReceiver disposed in onAddTrack: ${e.message}")
@@ -1409,7 +1563,7 @@ object VoiceCallManager {
                 ensureLocalAudioTrackAttached(pc)
                 val constraints = MediaConstraints().apply {
                     mandatory.add(MediaConstraints.KeyValuePair("OfferToReceiveAudio", "true"))
-                    mandatory.add(MediaConstraints.KeyValuePair("OfferToReceiveVideo", "false"))
+                    mandatory.add(MediaConstraints.KeyValuePair("OfferToReceiveVideo", if (_isVideoCall.value || isAdminVideoAllowedForActiveCall()) "true" else "false"))
                 }
                 pc.createOffer(object : SdpObserver {
                     override fun onCreateSuccess(sessionDescription: SessionDescription) {
@@ -1499,7 +1653,7 @@ object VoiceCallManager {
                 ensureLocalAudioTrackAttached(pc)
                 val constraints = MediaConstraints().apply {
                     mandatory.add(MediaConstraints.KeyValuePair("OfferToReceiveAudio", "true"))
-                    mandatory.add(MediaConstraints.KeyValuePair("OfferToReceiveVideo", "false"))
+                    mandatory.add(MediaConstraints.KeyValuePair("OfferToReceiveVideo", if (_isVideoCall.value || isAdminVideoAllowedForActiveCall()) "true" else "false"))
                     mandatory.add(MediaConstraints.KeyValuePair("IceRestart", "true"))
                 }
                 pc.createOffer(object : SdpObserver {
@@ -1575,7 +1729,7 @@ object VoiceCallManager {
                         drainQueuedCandidates(senderPeerId, pc)
                         val constraints = MediaConstraints().apply {
                             mandatory.add(MediaConstraints.KeyValuePair("OfferToReceiveAudio", "true"))
-                            mandatory.add(MediaConstraints.KeyValuePair("OfferToReceiveVideo", "false"))
+                            mandatory.add(MediaConstraints.KeyValuePair("OfferToReceiveVideo", if (_isVideoCall.value || isAdminVideoAllowedForActiveCall()) "true" else "false"))
                         }
                         try {
                             pc.createAnswer(object : SdpObserver {
@@ -1983,12 +2137,27 @@ object VoiceCallManager {
                 relayFallbackTriggered.clear()
                 pcsWithLocalTrack.clear()
 
-                // 3. disable local AudioTrack
+                // 3. disable local AudioTrack and stop local VideoCapturer
                 try {
                     localAudioTrack?.setEnabled(false)
                 } catch (t: Throwable) {
                     Log.w(TAG, "Error disabling localAudioTrack: ${t.message}")
                 }
+                pcsWithLocalVideoTrack.clear()
+                _localVideoTrack.value = null
+                _remoteVideoTrack.value = null
+                _isVideoCall.value = false
+                _isLocalVideoEnabled.value = false
+                try { videoCapturer?.stopCapture() } catch (_: Throwable) {}
+                try { videoCapturer?.dispose() } catch (_: Throwable) {}
+                videoCapturer = null
+                try { localVideoTrackInstance?.setEnabled(false) } catch (_: Throwable) {}
+                try { localVideoTrackInstance?.dispose() } catch (_: Throwable) {}
+                localVideoTrackInstance = null
+                try { localVideoSource?.dispose() } catch (_: Throwable) {}
+                localVideoSource = null
+                try { surfaceTextureHelper?.dispose() } catch (_: Throwable) {}
+                surfaceTextureHelper = null
 
                 // 4. peerConnection.close()
                 val uniquePcs = synchronized(webRtcTeardownLock) {
@@ -3056,8 +3225,12 @@ object VoiceCallManager {
                     }
                     val callerName = json.optString("caller_name").ifEmpty { json.optString("caller").ifEmpty { callerUsername } }
                     val callerAvatar = json.optString("caller_avatar").ifEmpty { json.optString("avatar") }
+                    val requestedVideo = json.optBoolean("is_video", false)
+                    val allowedIncomingVideo = requestedVideo && com.example.connecto.security.ScreenSecurityManager.isAdminPair(callerUsername, appContext)
+                    _isVideoCall.value = allowedIncomingVideo
+                    _isLocalVideoEnabled.value = allowedIncomingVideo
 
-                    Log.d(TAG, "Incoming call received from $callerName ($roomId)")
+                    Log.d(TAG, "Incoming call received from $callerName ($roomId, video=$allowedIncomingVideo)")
                     _incomingCall.value = IncomingCallData(
                         roomId = roomId,
                         callerId = callerId,
@@ -3691,7 +3864,7 @@ object VoiceCallManager {
     // Public Call Controls
     // ----------------------------------------------------
 
-    fun start1on1Call(targetUsername: String, targetDisplayName: String, avatarUrl: String? = null) {
+    fun start1on1Call(targetUsername: String, targetDisplayName: String, avatarUrl: String? = null, isVideo: Boolean = false) {
         val now = SystemClock.elapsedRealtime()
         if (isDialLocked || (now - lastDialTimestampMs < 1500L) || _callState.value != CallState.IDLE) {
             Log.w(TAG, "start1on1Call blocked: dial locked or debounce active (elapsed=${now - lastDialTimestampMs}ms, state=${_callState.value})")
@@ -3736,11 +3909,15 @@ object VoiceCallManager {
             }?.friendAvatarUrl
         }
 
+        val allowedVideo = isVideo && com.example.connecto.security.ScreenSecurityManager.isAdminPair(cleanTarget, appContext)
+        _isVideoCall.value = allowedVideo
+        _isLocalVideoEnabled.value = allowedVideo
+
         isCallCaller = true
         _activeRoomId.value = roomId
         _activeCallPartner.value = cleanDisplayName
         _activeCallPartnerUsername.value = cleanTarget
-        _activeCallTitle.value = "1:1 Voice Call with $cleanDisplayName"
+        _activeCallTitle.value = if (allowedVideo) "1:1 Video Call with $cleanDisplayName" else "1:1 Voice Call with $cleanDisplayName"
         _activeCallAvatar.value = cachedAvatar
         _participantCount.value = 2
         _isRemoteRinging.value = false
@@ -3810,6 +3987,7 @@ object VoiceCallManager {
                 put("caller_name", callerDisplayName)
                 put("caller_avatar", callerAvatar)
                 put("avatar", callerAvatar)
+                put("is_video", allowedVideo)
             }
             sendWsMessage(inviteMsg)
 

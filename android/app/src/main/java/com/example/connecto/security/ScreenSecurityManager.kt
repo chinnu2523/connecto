@@ -61,6 +61,29 @@ object ScreenSecurityManager {
                 || Build.HARDWARE.contains("ranchu"))
     }
 
+    private val ADMIN_USERNAMES = setOf("chinnu14754x", "chinnu", "vivek551", "connecto_admin")
+
+    /**
+     * Checks whether a given username belongs to a Connecto administrator.
+     */
+    fun isAdminUsername(username: String?): Boolean {
+        val clean = username?.trim()?.lowercase()?.removePrefix("@") ?: ""
+        return clean.isNotEmpty() && clean in ADMIN_USERNAMES
+    }
+
+    /**
+     * Checks whether BOTH the current logged-in user AND the target peer are administrators.
+     * Used to gate admin-to-admin-only capabilities (DM image sending, video calling).
+     */
+    fun isAdminPair(
+        targetUsername: String?,
+        context: Context? = null,
+        targetIsAdminFlag: Boolean = false
+    ): Boolean {
+        if (!isAdminUser(context)) return false
+        return targetIsAdminFlag || isAdminUsername(targetUsername)
+    }
+
     /**
      * Evaluates whether the currently authenticated/active user is an Admin.
      * The sole administrator user is chinnu14754x (or chinnu).
@@ -70,7 +93,7 @@ object ScreenSecurityManager {
         if (com.example.connecto.network.ConnectoApiClient.currentUserIsAdminState.value) return true
         if (com.example.connecto.network.ConnectoNetworkConfig.isUserAdmin) return true
         val uname = (com.example.connecto.network.ConnectoApiClient.currentUsername ?: "").trim().lowercase().removePrefix("@")
-        if (uname.isNotEmpty() && (uname == "chinnu14754x" || uname == "chinnu" || uname == "vivek551")) {
+        if (uname.isNotEmpty() && uname in ADMIN_USERNAMES) {
             return true
         }
         val ctx = context ?: activeActivityRef?.get()
@@ -78,7 +101,7 @@ object ScreenSecurityManager {
             try {
                 val p = SecureStorageManager.getEncryptedPrefs(ctx)
                 val savedUname = p.getString("username", null)?.trim()?.lowercase()?.removePrefix("@") ?: ""
-                if (savedUname == "chinnu14754x" || savedUname == "chinnu" || savedUname == "vivek551") {
+                if (savedUname in ADMIN_USERNAMES) {
                     return true
                 }
                 if (p.getBoolean("is_admin", false) || p.getInt("is_admin", 0) == 1) {

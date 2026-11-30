@@ -76,9 +76,9 @@ APPS_CATALOG: List[Dict[str, Any]] = [
         "tagline": "Private encrypted messaging, calls & workspaces",
         "description": "Ultra-secure end-to-end encrypted direct messaging, crystal-clear voice/video calls, custom workspace channels, and offline data sync.",
         "category": "Communication",
-        "version_name": "5.9.3",
-        "version_code": 211,
-        "size_bytes": 38500254,
+        "version_name": "5.9.4",
+        "version_code": 212,
+        "size_bytes": 38516849,
         "size_formatted": "36.7 MB",
         "download_url": "https://connecto.fun/downloads/connecto-fun.apk",
         "icon_url": "https://connecto.fun/static/favicon.svg",
@@ -301,6 +301,32 @@ APPS_CATALOG: List[Dict[str, Any]] = [
             {"url": "https://connecto.fun/static/img/previews/pspgenerator_3.png", "caption": "4×6 & A4 Printable Sheets", "tag": "PRINT"}
         ],
         "updated_at": "2026-11-27T05:15:00Z"
+    },
+    {
+        "id": "omnireader",
+        "package_name": "com.app.omnireader",
+        "name": "OmniReader",
+        "badge": "Universal Offline Reader",
+        "tagline": "100% offline universal file viewer for PDF, PPT/PPTX, XML, Docs, Code & Hex",
+        "description": "Open and read any file completely offline with zero internet permissions. Includes native PDF page rendering & text extraction, PowerPoint (.pptx/.ppt) slide deck & speaker notes viewer, Word (.docx/.doc), Excel/CSV multi-sheet grids, collapsible XML & JSON tree explorers, offline HTML/SVG & Markdown rendering, Archive (.zip/.apk/.jar) explorer with nested file opening, media playback, and a paginated Hex & Strings inspector for any binary file.",
+        "category": "Productivity",
+        "version_name": "1.0.0",
+        "version_code": 1,
+        "size_bytes": 20737246,
+        "size_formatted": "19.8 MB",
+        "sha256": "c5a73b1aba562a6229246ae59a03fc0ce6515b15f80a9f7f96b8abef62dc61a4",
+        "download_url": "https://connecto.fun/downloads/omni-reader.apk",
+        "icon_url": "https://connecto.fun/static/omni_reader_logo.png",
+        "accent_color": "#10B981",
+        "changelog": [
+            "Initial Release v1.0.0: 100% offline universal file reader with zero INTERNET permission.",
+            "Documents & Presentations: Native PDF page renderer with color inversion & text extraction; PPTX & legacy PPT slide deck viewer with speaker notes; DOCX, Markdown, XLSX & CSV viewers.",
+            "Structured & Code: Collapsible XML & JSON tree explorers, pretty-printing, offline sandboxed HTML/SVG preview, and line-numbered source code viewer with in-file search.",
+            "Archives & Universal Hex Fallback: Browse ZIP/APK/JAR/EPUB archives and open nested files directly, plus paginated Hex Dump, printable Strings extractor, and SHA-256 inspector for any file type."
+        ],
+        "is_essential": False,
+        "screenshots": [],
+        "updated_at": "2026-11-30T20:00:00Z"
     }
 ]
 

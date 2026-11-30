@@ -2162,6 +2162,11 @@ private fun getAppPreviews(appId: String): List<AppScreenshotPreview> = when (ap
         AppScreenshotPreview("previews/pdfstudio_2.png", "Photo & Image to PDF Studio", "CONVERTER"),
         AppScreenshotPreview("previews/pdfstudio_3.png", "Lossless Multi-Document Merger", "MERGER")
     )
+    "pspgenerator" -> listOf(
+        AppScreenshotPreview("previews/pspgenerator_1.png", "Quick Gallery & Camera Import", "STUDIO"),
+        AppScreenshotPreview("previews/pspgenerator_2.png", "300 DPI Framing & Orientation", "EDITOR"),
+        AppScreenshotPreview("previews/pspgenerator_3.png", "4×6 & A4 Printable Sheets", "PRINT")
+    )
     "jarvis" -> listOf(
         AppScreenshotPreview("previews/jarvis_1.png", "Neural Conversational Assistant", "INTELLIGENCE"),
         AppScreenshotPreview("previews/jarvis_2.png", "Zero-Leak On-Device Memory Vault", "MEMORY VAULT"),
@@ -2728,6 +2733,14 @@ internal fun AppIconImage(appId: String, appName: String, modifier: Modifier = M
         "pdfstudio" -> {
             Image(
                 painter = painterResource(R.drawable.ic_app_pdfstudio),
+                contentDescription = appName,
+                modifier = modifier.clip(RoundedCornerShape(13.dp)),
+                contentScale = ContentScale.Crop
+            )
+        }
+        "pspgenerator" -> {
+            Image(
+                painter = painterResource(R.drawable.ic_app_pspgenerator),
                 contentDescription = appName,
                 modifier = modifier.clip(RoundedCornerShape(13.dp)),
                 contentScale = ContentScale.Crop

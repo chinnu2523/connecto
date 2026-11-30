@@ -276,7 +276,8 @@ data class FriendshipDto(
     val unreadCount: Int = 0,
     val lastSeen: String? = null,
     val seenBy: List<String> = emptyList(),
-    val reactions: List<String> = emptyList()
+    val reactions: List<String> = emptyList(),
+    val isAdmin: Boolean = false
 )
 
 data class NotificationDto(
@@ -3887,7 +3888,8 @@ object ConnectoApiClient {
                                 bio = itemBio,
                                 lastMessage = itemLastMsg,
                                 lastMessageTimestamp = itemLastTs,
-                                unreadCount = itemUnread
+                                unreadCount = itemUnread,
+                                isAdmin = item.optBoolean("is_admin", false)
                             )
                         )
                     }
@@ -3930,7 +3932,8 @@ object ConnectoApiClient {
                                 bio = itemBio,
                                 lastMessage = itemLastMsg,
                                 lastMessageTimestamp = itemLastTs,
-                                unreadCount = itemUnread
+                                unreadCount = itemUnread,
+                                isAdmin = item.optBoolean("is_admin", false)
                             )
                         )
                     }
@@ -4912,6 +4915,140 @@ object ConnectoApiClient {
                 }
             }
             Result.failure(lastException ?: Exception("Group avatar upload failed"))
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    /**
+     * Uploads a direct-chat image for admin-to-admin messaging.
+     * Scales down to max 1080px and compresses as JPEG (82%) before posting to /api/upload with purpose=chat_image.
+     */
+    suspend fun uploadChatImage(
+        context: android.content.Context,
+        imageUri: android.net.Uri,
+        token: String? = null
+    ): Result<String> = withContext(Dispatchers.IO) {
+        try {
+            val activeToken = token ?: sessionToken
+            val boundary = "ConnectoChatImageBoundary_${System.currentTimeMillis()}"
+
+            val originalBitmap = try {
+                if (imageUri.scheme == "file") {
+                    val file = java.io.File(imageUri.path ?: "")
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                        val source = android.graphics.ImageDecoder.createSource(file)
+                        android.graphics.ImageDecoder.decodeBitmap(source) { decoder, _, _ ->
+                            decoder.allocator = android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE
+                        }
+                    } else {
+                        android.graphics.BitmapFactory.decodeFile(file.absolutePath)
+                    }
+                } else {
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                        val source = android.graphics.ImageDecoder.createSource(context.contentResolver, imageUri)
+                        android.graphics.ImageDecoder.decodeBitmap(source) { decoder, _, _ ->
+                            decoder.allocator = android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE
+                        }
+                    } else {
+                        context.contentResolver.openInputStream(imageUri)?.use {
+                            android.graphics.BitmapFactory.decodeStream(it)
+                        }
+                    }
+                }
+            } catch (_: Throwable) { null }
+
+            val imageBytes: ByteArray = if (originalBitmap != null) {
+                val maxDim = 1080
+                val w = originalBitmap.width
+                val h = originalBitmap.height
+                val scaled = if (w > maxDim || h > maxDim) {
+                    val ratio = minOf(maxDim.toFloat() / w, maxDim.toFloat() / h)
+                    android.graphics.Bitmap.createScaledBitmap(
+                        originalBitmap,
+                        (w * ratio).toInt().coerceAtLeast(1),
+                        (h * ratio).toInt().coerceAtLeast(1),
+                        true
+                    )
+                } else originalBitmap
+                val baos = java.io.ByteArrayOutputStream()
+                scaled.compress(android.graphics.Bitmap.CompressFormat.JPEG, 82, baos)
+                if (scaled !== originalBitmap) scaled.recycle()
+                originalBitmap.recycle()
+                baos.toByteArray()
+            } else {
+                val inputStream = context.contentResolver.openInputStream(imageUri)
+                    ?: return@withContext Result.failure(Exception("Cannot read image from device"))
+                inputStream.use { it.readBytes() }
+            }
+
+            val candidateBases = ConnectoNetworkConfig.getCandidateBases()
+            var lastException: Exception? = null
+
+            for (base in candidateBases) {
+                var conn: java.net.HttpURLConnection? = null
+                try {
+                    val uploadUrl = "$base/api/upload"
+                    val url = java.net.URL(uploadUrl)
+                    conn = (url.openConnection() as java.net.HttpURLConnection).apply {
+                        requestMethod = "POST"
+                        connectTimeout = 15000
+                        readTimeout = 25000
+                        doOutput = true
+                        setRequestProperty("User-Agent", USER_AGENT)
+                        setRequestProperty("Content-Type", "multipart/form-data; boundary=$boundary")
+                        if (!activeToken.isNullOrEmpty()) {
+                            setRequestProperty("Authorization", "Bearer $activeToken")
+                        }
+                        if (!sessionCookie.isNullOrEmpty()) {
+                            setRequestProperty("Cookie", sessionCookie)
+                        }
+                    }
+
+                    conn.outputStream.use { output ->
+                        val writer = java.io.PrintWriter(java.io.OutputStreamWriter(output, "UTF-8"), true)
+                        writer.append("--$boundary\r\n")
+                        writer.append("Content-Disposition: form-data; name=\"purpose\"\r\n")
+                        writer.append("\r\n")
+                        writer.append("chat_image\r\n")
+                        writer.append("--$boundary\r\n")
+                        writer.append("Content-Disposition: form-data; name=\"file\"; filename=\"chat_image.jpg\"\r\n")
+                        writer.append("Content-Type: image/jpeg\r\n")
+                        writer.append("\r\n")
+                        writer.flush()
+                        output.write(imageBytes)
+                        output.flush()
+                        writer.append("\r\n--$boundary--\r\n")
+                        writer.flush()
+                    }
+
+                    val responseCode = conn.responseCode
+                    val isSuccess = responseCode in 200..299
+                    val stream = if (isSuccess) conn.inputStream else conn.errorStream
+                    val responseText = stream?.bufferedReader(Charsets.UTF_8)?.readText() ?: ""
+
+                    if (isSuccess) {
+                        ConnectoNetworkConfig.activeBaseUrl = base
+                        val json = JSONObject(responseText)
+                        val returnedPath = json.optString("url").ifEmpty {
+                            json.optString("file_url").ifEmpty { json.optString("secure_url") }
+                        }
+                        val fullUrl = if (returnedPath.startsWith("http://") || returnedPath.startsWith("https://") || returnedPath.startsWith("data:")) {
+                            returnedPath
+                        } else {
+                            "$base$returnedPath"
+                        }
+                        return@withContext Result.success(fullUrl)
+                    } else {
+                        lastException = Exception("Chat image upload failed ($responseCode): $responseText")
+                    }
+                } catch (e: Exception) {
+                    lastException = e
+                } finally {
+                    conn?.disconnect()
+                }
+            }
+            Result.failure(lastException ?: Exception("Chat image upload failed"))
         } catch (e: Exception) {
             Result.failure(e)
         }

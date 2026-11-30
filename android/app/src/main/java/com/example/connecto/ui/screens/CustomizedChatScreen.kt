@@ -340,6 +340,15 @@ fun cleanMessageContentForDisplay(rawText: String?, defaultPlaceholder: String =
         return "🔒 Encrypted message"
     }
 
+    // 1b. Direct image URLs / uploaded media URLs
+    if (trimmed.startsWith("data:image/", ignoreCase = true) ||
+        trimmed.contains("/api/media/", ignoreCase = true) ||
+        (trimmed.startsWith("http", ignoreCase = true) &&
+            (trimmed.endsWith(".jpg", true) || trimmed.endsWith(".png", true) || trimmed.endsWith(".jpeg", true) || trimmed.endsWith(".webp", true) || trimmed.endsWith(".gif", true)))
+    ) {
+        return "📷 Photo"
+    }
+
     // 2. Parse structured JSON payloads (attachments, images, audio, polls, calls)
     if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
         try {
@@ -1741,10 +1750,11 @@ fun CustomizedChatScreen(
     }
 
     var pending1on1Friend by remember { mutableStateOf<FriendItem?>(null) }
+    var pending1on1IsVideo by remember { mutableStateOf(false) }
     var pendingGroupVoiceCallTarget by remember { mutableStateOf<FriendItem?>(null) }
     var pendingVoiceGroupCallInfo by remember { mutableStateOf<Pair<String, List<FriendshipDto>>?>(null) }
 
-    fun perform1on1Call(friend: FriendItem) {
+    fun perform1on1Call(friend: FriendItem, isVideo: Boolean = false) {
         val friendUser = friend.handle.removePrefix("@").ifBlank { friend.name }
         val friendName = friend.name.ifBlank { friendUser }
         val friendClean = friendUser.trim().lowercase()
@@ -1752,7 +1762,11 @@ fun CustomizedChatScreen(
             it.username.lowercase() == friendClean || (it.id.isNotBlank() && it.id == friend.id)
         } ?: friendProfilesCache[friendClean]
         val resolvedAvatar = friend.avatarUrl ?: prof?.avatarUrl
-        VoiceCallManager.start1on1Call(friendUser, friendName, avatarUrl = resolvedAvatar)
+        val friendIsAdminFlag = ConnectoApiClient.cachedFriends.find {
+            it.friendUsername.equals(friendClean, ignoreCase = true)
+        }?.isAdmin == true
+        val allowedVideo = isVideo && com.example.connecto.security.ScreenSecurityManager.isAdminPair(friendUser, context, friendIsAdminFlag)
+        VoiceCallManager.start1on1Call(friendUser, friendName, avatarUrl = resolvedAvatar, isVideo = allowedVideo)
     }
 
     fun performGroupVoiceCall(group: FriendItem) {
@@ -1836,8 +1850,10 @@ fun CustomizedChatScreen(
                 return@rememberLauncherForActivityResult
             }
             pending1on1Friend?.let { friend ->
+                val isVid = pending1on1IsVideo
                 pending1on1Friend = null
-                perform1on1Call(friend)
+                pending1on1IsVideo = false
+                perform1on1Call(friend, isVideo = isVid)
                 return@rememberLauncherForActivityResult
             }
             val target = selectedFriend
@@ -1849,7 +1865,7 @@ fun CustomizedChatScreen(
         }
     }
 
-    fun initiateVoiceCallWithFriend(friend: FriendItem) {
+    fun initiateVoiceCallWithFriend(friend: FriendItem, isVideo: Boolean = false) {
         if (VoiceCallManager.callState.value != com.example.connecto.voice.CallState.IDLE) {
             Toast.makeText(context, "A call is already in progress", Toast.LENGTH_SHORT).show()
             return
@@ -1859,9 +1875,10 @@ fun CustomizedChatScreen(
             return
         }
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-            perform1on1Call(friend)
+            perform1on1Call(friend, isVideo = isVideo)
         } else {
             pending1on1Friend = friend
+            pending1on1IsVideo = isVideo
             micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
         }
     }
@@ -5353,6 +5370,16 @@ fun CustomizedChatScreen(
                                 onInitiateVoiceCall = {
                                     initiateVoiceCallWithFriend(friendObj)
                                 },
+                                onInitiateVideoCall = if (!friendObj.isGroup && com.example.connecto.security.ScreenSecurityManager.isAdminPair(
+                                        targetUsername = friendObj.handle,
+                                        context = context,
+                                        targetIsAdminFlag = ConnectoApiClient.cachedFriends.find {
+                                            it.friendUsername.equals(friendObj.handle.removePrefix("@").trim(), ignoreCase = true)
+                                        }?.isAdmin == true
+                                    )
+                                ) {
+                                    { initiateVoiceCallWithFriend(friendObj, isVideo = true) }
+                                } else null,
                                 onOpenDirectChat = {
                                     isFriendProfileOpen = false
                                     openedProfileFromChatList = false
@@ -5997,6 +6024,41 @@ fun CustomizedChatScreen(
                                     )
                                 }
 
+                                // Admin-to-Admin Only Video Call Button in DM Top Bar
+                                val dmTopBarFriend = selectedFriend
+                                val dmPeerIsAdminFlag = dmTopBarFriend?.let { tf ->
+                                    ConnectoApiClient.cachedFriends.find {
+                                        it.friendUsername.equals(tf.handle.removePrefix("@").trim(), ignoreCase = true)
+                                    }?.isAdmin == true
+                                } ?: false
+                                if (dmTopBarFriend != null && com.example.connecto.security.ScreenSecurityManager.isAdminPair(
+                                        targetUsername = dmTopBarFriend.handle,
+                                        context = context,
+                                        targetIsAdminFlag = dmPeerIsAdminFlag
+                                    )
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(38.dp)
+                                            .clip(CircleShape)
+                                            .background(actionBtnBg)
+                                            .border(1.dp, actionBtnBorder, CircleShape)
+                                            .pressScaleEffect(
+                                                onClick = {
+                                                    initiateVoiceCallWithFriend(dmTopBarFriend, isVideo = true)
+                                                }
+                                            ),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Videocam,
+                                            contentDescription = "Video Call",
+                                            tint = actionIconTint,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
+                                }
+
                                 Box(
                                     modifier = Modifier
                                         .size(38.dp)
@@ -6565,9 +6627,52 @@ fun CustomizedChatScreen(
                                 }
                             }
                         } else {
+                            val currentFriendForImg = selectedFriend
+                            val peerIsAdminFlag = currentFriendForImg?.let { cf ->
+                                val cleanHandle = cf.handle.removePrefix("@").trim()
+                                ConnectoApiClient.cachedFriends.find {
+                                    it.friendUsername.equals(cleanHandle, ignoreCase = true)
+                                }?.isAdmin == true
+                            } ?: false
+                            val canSendAdminDmImage = currentFriendForImg != null &&
+                                !currentFriendForImg.isGroup &&
+                                isAcceptedFriend &&
+                                com.example.connecto.security.ScreenSecurityManager.isAdminPair(
+                                    targetUsername = currentFriendForImg.handle,
+                                    context = context,
+                                    targetIsAdminFlag = peerIsAdminFlag
+                                )
+                            var isUploadingChatImage by remember(currentFriendForImg?.id) { mutableStateOf(false) }
+
                             IsolatedMessageComposer(
                                 friend = selectedFriend,
                                 isAcceptedFriend = isAcceptedFriend,
+                                canSendImage = canSendAdminDmImage,
+                                isUploadingImage = isUploadingChatImage,
+                                onSendImage = { imageUri ->
+                                    if (canSendAdminDmImage && !isUploadingChatImage) {
+                                        isUploadingChatImage = true
+                                        coroutineScope.launch {
+                                            try {
+                                                val uploadRes = ConnectoApiClient.uploadChatImage(context, imageUri)
+                                                if (uploadRes.isSuccess) {
+                                                    val uploadedUrl = uploadRes.getOrThrow()
+                                                    handleSendMessage(uploadedUrl, false, false)
+                                                } else {
+                                                    Toast.makeText(
+                                                        context,
+                                                        uploadRes.exceptionOrNull()?.message ?: "Failed to upload image",
+                                                        Toast.LENGTH_SHORT
+                                                    ).show()
+                                                }
+                                            } catch (e: Exception) {
+                                                Toast.makeText(context, "Image upload failed: ${e.message}", Toast.LENGTH_SHORT).show()
+                                            } finally {
+                                                isUploadingChatImage = false
+                                            }
+                                        }
+                                    }
+                                },
                                 isLight = isLight,
                                 isPureBlack = isPureBlack,
                                 isLiquidGlassTheme = isLiquidGlassTheme,
@@ -10021,12 +10126,18 @@ fun CustomChatBubble(
                             modifier = if (isWhisper && whisperBlurRadius > 0.dp) Modifier.blur(whisperBlurRadius) else Modifier
                         ) {
                             val trimmedContent = message.content.trim()
-                            val isDirectImageUrl = trimmedContent.startsWith("http", ignoreCase = true) &&
-                                (trimmedContent.endsWith(".jpg", true) || trimmedContent.endsWith(".png", true) || trimmedContent.endsWith(".jpeg", true) || trimmedContent.endsWith(".webp", true))
+                            val isDirectImageUrl = trimmedContent.startsWith("data:image/", ignoreCase = true) ||
+                                (trimmedContent.startsWith("http", ignoreCase = true) &&
+                                    (trimmedContent.contains("/api/media/", ignoreCase = true) ||
+                                        trimmedContent.endsWith(".jpg", true) ||
+                                        trimmedContent.endsWith(".png", true) ||
+                                        trimmedContent.endsWith(".jpeg", true) ||
+                                        trimmedContent.endsWith(".webp", true) ||
+                                        trimmedContent.endsWith(".gif", true)))
 
                             if (isDirectImageUrl) {
                                 AsyncImage(
-                                    model = trimmedContent,
+                                    model = resolveImageModel(trimmedContent) ?: trimmedContent,
                                     contentDescription = "Photo",
                                     contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                                     modifier = Modifier
@@ -10389,6 +10500,9 @@ fun AnimatedTypingIndicator(
 fun IsolatedMessageComposer(
     friend: FriendItem?,
     isAcceptedFriend: Boolean,
+    canSendImage: Boolean = false,
+    isUploadingImage: Boolean = false,
+    onSendImage: (android.net.Uri) -> Unit = {},
     isLight: Boolean,
     isPureBlack: Boolean,
     isLiquidGlassTheme: Boolean,
@@ -10416,6 +10530,13 @@ fun IsolatedMessageComposer(
     val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     val haptic = LocalHapticFeedback.current
     val context = LocalContext.current
+    val imagePickerLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        contract = androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null && canSendImage) {
+            onSendImage(uri)
+        }
+    }
 
     // Handle external preset text (e.g., from prompt chips or message edit triggers)
     LaunchedEffect(externalPresetText) {
@@ -10658,6 +10779,44 @@ fun IsolatedMessageComposer(
                 )
 
                 Spacer(modifier = Modifier.width(6.dp))
+
+                // Admin-to-Admin Only Direct Chat Image Picker Button
+                if (canSendImage) {
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .pressScaleEffect(
+                                onClick = {
+                                    if (!isUploadingImage) {
+                                        focusManager.clearFocus()
+                                        imagePickerLauncher.launch(
+                                            androidx.activity.result.PickVisualMediaRequest(
+                                                androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly
+                                            )
+                                        )
+                                    }
+                                }
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (isUploadingImage) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Default.AddPhotoAlternate,
+                                contentDescription = "Send Image",
+                                tint = if (isLight) Color(0xFF64748B) else Color(0xFF8E929F),
+                                modifier = Modifier.size(21.dp)
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.width(2.dp))
+                }
 
                 // Emoji Toggle Button
                 Box(

@@ -19,6 +19,7 @@
         <package android:name="com.connecto.app" />
         <package android:name="com.omni.assistant" />
         <package android:name="com.app.pdfstudio" />
+        <package android:name="com.app.pspgenerator" />
         <package android:name="com.connecto.store" />
         <package android:name="com.google.android.packageinstaller" />
         <package android:name="com.android.packageinstaller" />
