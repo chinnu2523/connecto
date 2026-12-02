@@ -643,11 +643,11 @@ Sitemap: https://connecto.fun/sitemap.xml
     ) {
       try {
         const canonicalLuminaUrls = [
-          "https://connecto-web.pages.dev/downloads/lumina-studio-v1.3.0.apk",
+          "https://connecto-web.pages.dev/downloads/lumina-studio-v1.4.0.apk",
           "https://github.com/chinnu2523/connecto/releases/download/v5.9.4/lumina-studio.apk"
         ];
         const cache = caches.default;
-        const cacheKey = new Request("https://connecto.fun/downloads/lumina-studio-v1.3.0-b4-pages.apk", { method: "GET" });
+        const cacheKey = new Request("https://connecto.fun/downloads/lumina-studio-v1.4.0-b5-pages.apk", { method: "GET" });
         let cachedResp = await cache.match(cacheKey);
         if (cachedResp) {
           const res = new Response(cachedResp.body, cachedResp);
@@ -655,8 +655,8 @@ Sitemap: https://connecto.fun/sitemap.xml
           res.headers.set("X-Connecto-CDN", "Cloudflare-Edge-Global-Cache");
           res.headers.set("X-Connecto-Package", "com.luminastudio.app");
           res.headers.set("X-Connecto-App", "Lumina Studio");
-          res.headers.set("X-Connecto-Version", "v1.3.0");
-          res.headers.set("X-Connecto-Build", "4");
+          res.headers.set("X-Connecto-Version", "v1.4.0");
+          res.headers.set("X-Connecto-Build", "5");
           return res;
         }
 
@@ -689,8 +689,8 @@ Sitemap: https://connecto.fun/sitemap.xml
               downloadHeaders.set("Access-Control-Allow-Origin", "*");
               downloadHeaders.set("X-Connecto-Package", "com.luminastudio.app");
               downloadHeaders.set("X-Connecto-App", "Lumina Studio");
-              downloadHeaders.set("X-Connecto-Version", "v1.3.0");
-              downloadHeaders.set("X-Connecto-Build", "4");
+              downloadHeaders.set("X-Connecto-Version", "v1.4.0");
+              downloadHeaders.set("X-Connecto-Build", "5");
               downloadHeaders.set("X-Connecto-CDN", "Cloudflare-Edge-Accelerated");
 
               const responseToReturn = new Response(upstreamResp.body, {
@@ -3153,12 +3153,12 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
         tagline: "Remove background people, enhance HD quality & extend pictures on-device",
         description: "Pro-grade on-device AI photo editor and enhancer. Paint or auto-detect distracting people in the background to erase them cleanly, upscale photos 2x with HDR tone recovery, edge-preserving denoise & clarity, and extend picture borders seamlessly to 16:9, 1:1, 4:5, or 9:16 with edge-aware outpainting.",
         category: "Photography",
-        version_name: "1.3.0",
-        version_code: 4,
-        size_bytes: 1120550,
+        version_name: "1.4.0",
+        version_code: 5,
+        size_bytes: 1120554,
         size_formatted: "1.1 MB",
-        sha256: "63281e2e4b2a0e233a414e5d2540425cd1aba7c028cc4e13973de657e5df1e68",
-        download_url: "https://connecto.fun/downloads/lumina-studio-v1.3.0.apk",
+        sha256: "d1e9af4e3694173fd5c2a483ad6ec81496232bf57d1641c959e5efad624cbc69",
+        download_url: "https://connecto.fun/downloads/lumina-studio-v1.4.0.apk",
         icon_url: "https://connecto.fun/static/lumina_studio_logo.png?v=1.0.0",
         accent_color: "#00E5FF",
         changelog: [
