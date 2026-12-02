@@ -995,10 +995,10 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
             tagline = "Remove background people, enhance HD quality & extend pictures on-device",
             description = "Pro-grade on-device AI photo editor and enhancer. Paint or auto-detect distracting people in the background to erase them cleanly, upscale photos 2x with HDR tone recovery, edge-preserving denoise & clarity, and extend picture borders seamlessly to 16:9, 1:1, 4:5, or 9:16 with edge-aware outpainting.",
             category = "Photography",
-            versionName = "2.3.0",
-            versionCode = 12,
+            versionName = "2.4.0",
+            versionCode = 13,
             sizeFormatted = "345.0 MB",
-            downloadUrl = "https://connecto.fun/downloads/lumina-studio-v2.3.0.apk",
+            downloadUrl = "https://connecto.fun/downloads/lumina-studio-v2.4.0.apk",
             accentColor = "#00E5FF",
             changelog = listOf(
                 "Initial Release v1.0.0: Bespoke dark studio UI with Lumina aperture logo and 4 original in-app previews.",
