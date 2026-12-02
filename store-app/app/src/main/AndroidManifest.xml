@@ -20,7 +20,15 @@
         <package android:name="com.omni.assistant" />
         <package android:name="com.app.pdfstudio" />
         <package android:name="com.app.pspgenerator" />
+        <package android:name="com.app.omnireader" />
+        <package android:name="com.app.shielddns" />
+        <package android:name="com.prismlauncher.app" />
+        <package android:name="com.luminastudio.app" />
         <package android:name="com.connecto.store" />
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
         <package android:name="com.google.android.packageinstaller" />
         <package android:name="com.android.packageinstaller" />
         <package android:name="com.miui.packageinstaller" />

@@ -986,6 +986,28 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
             ),
             isEssential = false,
             updatedAt = "2026-11-27T05:15:00Z"
+        ),
+        StoreApp(
+            id = "luminastudio",
+            packageName = "com.luminastudio.app",
+            name = "Lumina Studio",
+            badge = "AI Photo Studio",
+            tagline = "Remove background people, enhance HD quality & extend pictures on-device",
+            description = "Pro-grade on-device AI photo editor and enhancer. Paint or auto-detect distracting people in the background to erase them cleanly, upscale photos 2x with HDR tone recovery, edge-preserving denoise & clarity, and extend picture borders seamlessly to 16:9, 1:1, 4:5, or 9:16 with edge-aware outpainting.",
+            category = "Photography",
+            versionName = "1.0.0",
+            versionCode = 1,
+            sizeFormatted = "1.1 MB",
+            downloadUrl = "https://connecto.fun/downloads/lumina-studio-v1.0.0.apk",
+            accentColor = "#00E5FF",
+            changelog = listOf(
+                "Initial Release v1.0.0: Bespoke dark studio UI with Lumina aperture logo and 4 original in-app previews.",
+                "Remove Background People: Interactive brush mask + 1-tap Auto-Detect People with multi-scale pyramid inpainting.",
+                "Enhance Picture Quality: 2x super-resolution upscale, HDR tone recovery, bilateral denoise, clarity, vibrance & Before/After split slider.",
+                "Extend Picture (Outpaint): Seamlessly expand photo borders to 1:1, 4:5, 16:9, 9:16, or +25% with edge-aware texture synthesis."
+            ),
+            isEssential = false,
+            updatedAt = "2026-12-02T13:45:00Z"
         )
     )
 }

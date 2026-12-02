@@ -428,19 +428,18 @@ Sitemap: https://connecto.fun/sitemap.xml
     ) {
       try {
         const canonicalApkUrls = [
-          "https://github.com/chinnu2523/connecto/releases/download/v5.8.19/our-store.apk",
-          "https://github.com/chinnu2523/connecto/releases/latest/download/our-store.apk",
-          "https://github.com/chinnu2523/connecto/releases/download/v5.8.18/our-store.apk"
+          "https://github.com/chinnu2523/connecto/releases/download/v5.9.4/our-store.apk",
+          "https://github.com/chinnu2523/connecto/releases/latest/download/our-store.apk"
         ];
         const cache = caches.default;
-        const cacheKey = new Request("https://connecto.fun/downloads/our-store-v2.2.7-b76-prod.apk", { method: "GET" });
+        const cacheKey = new Request("https://connecto.fun/downloads/our-store-v2.3.0-b79-prod.apk", { method: "GET" });
         let cachedResp = await cache.match(cacheKey);
         if (cachedResp) {
           const res = new Response(cachedResp.body, cachedResp);
           res.headers.set("CF-Cache-Status", "HIT");
           res.headers.set("X-Connecto-CDN", "Cloudflare-Edge-Global-Cache");
-          res.headers.set("X-Connecto-Store-Version", "v2.2.7");
-          res.headers.set("X-Connecto-Store-Build", "74");
+          res.headers.set("X-Connecto-Store-Version", "v2.3.0");
+          res.headers.set("X-Connecto-Store-Build", "79");
           return res;
         }
 
@@ -478,8 +477,8 @@ Sitemap: https://connecto.fun/sitemap.xml
               downloadHeaders.set("Access-Control-Allow-Origin", "*");
               downloadHeaders.set("X-Connecto-Package", "com.connecto.store");
               downloadHeaders.set("X-Connecto-App", "Our Store");
-              downloadHeaders.set("X-Connecto-Store-Version", "v2.2.7");
-              downloadHeaders.set("X-Connecto-Store-Build", "74");
+              downloadHeaders.set("X-Connecto-Store-Version", "v2.3.0");
+              downloadHeaders.set("X-Connecto-Store-Build", "79");
               downloadHeaders.set("X-Connecto-CDN", "Cloudflare-Edge-Accelerated");
 
               const responseToReturn = new Response(upstreamResp.body, {
@@ -557,6 +556,158 @@ Sitemap: https://connecto.fun/sitemap.xml
       });
     }
 
+    // 3a-9. Cloudflare Edge Gateway for Prism Launcher APK
+    if (
+      cleanPath === "/download/prism-launcher" ||
+      cleanPath === "/download/prismlauncher" ||
+      cleanPath === "/downloads/prism-launcher.apk" ||
+      cleanPath === "/downloads/prismlauncher.apk" ||
+      cleanPath === "/prism-launcher.apk" ||
+      cleanPath.includes("prism-launcher") && cleanPath.endsWith(".apk")
+    ) {
+      try {
+        const canonicalPrismUrls = [
+          "https://connecto-web.pages.dev/downloads/prism-launcher-v2.4.1.apk",
+          "https://github.com/chinnu2523/connecto/releases/download/v5.9.4/prism-launcher.apk"
+        ];
+        const cache = caches.default;
+        const cacheKey = new Request("https://connecto.fun/downloads/prism-launcher-v2.4.1-b16-pages.apk", { method: "GET" });
+        let cachedResp = await cache.match(cacheKey);
+        if (cachedResp) {
+          const res = new Response(cachedResp.body, cachedResp);
+          res.headers.set("CF-Cache-Status", "HIT");
+          res.headers.set("X-Connecto-CDN", "Cloudflare-Edge-Global-Cache");
+          res.headers.set("X-Connecto-Package", "com.prismlauncher.app");
+          res.headers.set("X-Connecto-App", "Prism Launcher");
+          res.headers.set("X-Connecto-Version", "v2.4.1");
+          res.headers.set("X-Connecto-Build", "16");
+          return res;
+        }
+
+        for (const targetUrl of canonicalPrismUrls) {
+          try {
+            let currentFetchUrl = targetUrl;
+            let upstreamResp = null;
+            for (let redirectCount = 0; redirectCount < 5; redirectCount++) {
+              const resp = await fetch(currentFetchUrl, {
+                redirect: "manual",
+                headers: { "User-Agent": "Connecto-Cloud-Worker/1.5.5" }
+              });
+              if (resp.status >= 300 && resp.status < 400) {
+                const loc = resp.headers.get("Location");
+                if (!loc) break;
+                currentFetchUrl = loc.startsWith("http") ? loc : new URL(loc, currentFetchUrl).toString();
+                continue;
+              }
+              upstreamResp = resp;
+              break;
+            }
+
+            if (upstreamResp && upstreamResp.ok) {
+              const downloadHeaders = new Headers();
+              downloadHeaders.set("Content-Type", "application/vnd.android.package-archive");
+              downloadHeaders.set("Content-Disposition", 'attachment; filename="prism-launcher.apk"');
+              const cl = upstreamResp.headers.get("content-length");
+              if (cl) downloadHeaders.set("Content-Length", cl);
+              downloadHeaders.set("Cache-Control", "public, max-age=604800, s-maxage=604800, immutable");
+              downloadHeaders.set("Access-Control-Allow-Origin", "*");
+              downloadHeaders.set("X-Connecto-Package", "com.prismlauncher.app");
+              downloadHeaders.set("X-Connecto-App", "Prism Launcher");
+              downloadHeaders.set("X-Connecto-Version", "v2.4.1");
+              downloadHeaders.set("X-Connecto-Build", "16");
+              downloadHeaders.set("X-Connecto-CDN", "Cloudflare-Edge-Accelerated");
+
+              const responseToReturn = new Response(upstreamResp.body, {
+                status: 200,
+                headers: downloadHeaders
+              });
+              ctx.waitUntil(cache.put(cacheKey, responseToReturn.clone()));
+              return responseToReturn;
+            }
+          } catch (_) {}
+        }
+      } catch (err) {
+        console.error("Prism Launcher download fetch error:", err);
+      }
+      return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/v5.9.4/prism-launcher.apk", 302);
+    }
+
+    // 3a-7b. Cloudflare Edge Gateway for Lumina Studio APK
+    if (
+      cleanPath === "/download/lumina-studio" ||
+      cleanPath === "/download/luminastudio" ||
+      cleanPath === "/downloads/lumina-studio.apk" ||
+      cleanPath === "/downloads/luminastudio.apk" ||
+      cleanPath === "/lumina-studio.apk" ||
+      cleanPath.includes("lumina-studio") && cleanPath.endsWith(".apk")
+    ) {
+      try {
+        const canonicalLuminaUrls = [
+          "https://connecto-web.pages.dev/downloads/lumina-studio-v1.0.0.apk",
+          "https://github.com/chinnu2523/connecto/releases/download/v5.9.4/lumina-studio.apk"
+        ];
+        const cache = caches.default;
+        const cacheKey = new Request("https://connecto.fun/downloads/lumina-studio-v1.0.0-b1-pages.apk", { method: "GET" });
+        let cachedResp = await cache.match(cacheKey);
+        if (cachedResp) {
+          const res = new Response(cachedResp.body, cachedResp);
+          res.headers.set("CF-Cache-Status", "HIT");
+          res.headers.set("X-Connecto-CDN", "Cloudflare-Edge-Global-Cache");
+          res.headers.set("X-Connecto-Package", "com.luminastudio.app");
+          res.headers.set("X-Connecto-App", "Lumina Studio");
+          res.headers.set("X-Connecto-Version", "v1.0.0");
+          res.headers.set("X-Connecto-Build", "1");
+          return res;
+        }
+
+        for (const targetUrl of canonicalLuminaUrls) {
+          try {
+            let currentFetchUrl = targetUrl;
+            let upstreamResp = null;
+            for (let redirectCount = 0; redirectCount < 5; redirectCount++) {
+              const resp = await fetch(currentFetchUrl, {
+                redirect: "manual",
+                headers: { "User-Agent": "Connecto-Cloud-Worker/1.5.5" }
+              });
+              if (resp.status >= 300 && resp.status < 400) {
+                const loc = resp.headers.get("Location");
+                if (!loc) break;
+                currentFetchUrl = loc.startsWith("http") ? loc : new URL(loc, currentFetchUrl).toString();
+                continue;
+              }
+              upstreamResp = resp;
+              break;
+            }
+
+            if (upstreamResp && upstreamResp.ok) {
+              const downloadHeaders = new Headers();
+              downloadHeaders.set("Content-Type", "application/vnd.android.package-archive");
+              downloadHeaders.set("Content-Disposition", 'attachment; filename="lumina-studio.apk"');
+              const cl = upstreamResp.headers.get("content-length");
+              if (cl) downloadHeaders.set("Content-Length", cl);
+              downloadHeaders.set("Cache-Control", "public, max-age=604800, s-maxage=604800, immutable");
+              downloadHeaders.set("Access-Control-Allow-Origin", "*");
+              downloadHeaders.set("X-Connecto-Package", "com.luminastudio.app");
+              downloadHeaders.set("X-Connecto-App", "Lumina Studio");
+              downloadHeaders.set("X-Connecto-Version", "v1.0.0");
+              downloadHeaders.set("X-Connecto-Build", "1");
+              downloadHeaders.set("X-Connecto-CDN", "Cloudflare-Edge-Accelerated");
+
+              const responseToReturn = new Response(upstreamResp.body, {
+                status: 200,
+                headers: downloadHeaders
+              });
+              ctx.waitUntil(cache.put(cacheKey, responseToReturn.clone()));
+              return responseToReturn;
+            }
+          } catch (_) {}
+        }
+      } catch (err) {
+        console.error("Lumina Studio download fetch error:", err);
+      }
+      return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/v5.9.4/lumina-studio.apk", 302);
+    }
+
     // 3a-8. Cloudflare Edge Gateway for ShieldDNS APK
     if (
       cleanPath === "/download/shield-dns" ||
@@ -571,7 +722,7 @@ Sitemap: https://connecto.fun/sitemap.xml
           "https://github.com/chinnu2523/connecto/releases/download/v5.9.3/shield-dns.apk"
         ];
         const cache = caches.default;
-        const cacheKey = new Request("https://connecto.fun/downloads/shield-dns-v1.1.0-b2-prod.apk", { method: "GET" });
+        const cacheKey = new Request("https://connecto.fun/downloads/shield-dns-v1.8.1-b10-prod.apk", { method: "GET" });
         let cachedResp = await cache.match(cacheKey);
         if (cachedResp) {
           const res = new Response(cachedResp.body, cachedResp);
@@ -579,8 +730,8 @@ Sitemap: https://connecto.fun/sitemap.xml
           res.headers.set("X-Connecto-CDN", "Cloudflare-Edge-Global-Cache");
           res.headers.set("X-Connecto-Package", "com.app.shielddns");
           res.headers.set("X-Connecto-App", "ShieldDNS");
-          res.headers.set("X-Connecto-Version", "v1.1.0");
-          res.headers.set("X-Connecto-Build", "2");
+          res.headers.set("X-Connecto-Version", "v1.8.1");
+          res.headers.set("X-Connecto-Build", "10");
           return res;
         }
 
@@ -613,8 +764,8 @@ Sitemap: https://connecto.fun/sitemap.xml
               downloadHeaders.set("Access-Control-Allow-Origin", "*");
               downloadHeaders.set("X-Connecto-Package", "com.app.shielddns");
               downloadHeaders.set("X-Connecto-App", "ShieldDNS");
-              downloadHeaders.set("X-Connecto-Version", "v1.1.0");
-              downloadHeaders.set("X-Connecto-Build", "2");
+              downloadHeaders.set("X-Connecto-Version", "v1.8.1");
+              downloadHeaders.set("X-Connecto-Build", "10");
               downloadHeaders.set("X-Connecto-CDN", "Cloudflare-Edge-Accelerated");
 
               const responseToReturn = new Response(upstreamResp.body, {
@@ -646,7 +797,7 @@ Sitemap: https://connecto.fun/sitemap.xml
           "https://github.com/chinnu2523/connecto/releases/download/v5.9.3/omni-reader.apk"
         ];
         const cache = caches.default;
-        const cacheKey = new Request("https://connecto.fun/downloads/omni-reader-v1.0.0-b1-prod.apk", { method: "GET" });
+        const cacheKey = new Request("https://connecto.fun/downloads/omni-reader-v1.0.5-b6-prod.apk", { method: "GET" });
         let cachedResp = await cache.match(cacheKey);
         if (cachedResp) {
           const res = new Response(cachedResp.body, cachedResp);
@@ -654,8 +805,8 @@ Sitemap: https://connecto.fun/sitemap.xml
           res.headers.set("X-Connecto-CDN", "Cloudflare-Edge-Global-Cache");
           res.headers.set("X-Connecto-Package", "com.app.omnireader");
           res.headers.set("X-Connecto-App", "OmniReader");
-          res.headers.set("X-Connecto-Version", "v1.0.0");
-          res.headers.set("X-Connecto-Build", "1");
+          res.headers.set("X-Connecto-Version", "v1.0.5");
+          res.headers.set("X-Connecto-Build", "6");
           return res;
         }
 
@@ -688,8 +839,8 @@ Sitemap: https://connecto.fun/sitemap.xml
               downloadHeaders.set("Access-Control-Allow-Origin", "*");
               downloadHeaders.set("X-Connecto-Package", "com.app.omnireader");
               downloadHeaders.set("X-Connecto-App", "OmniReader");
-              downloadHeaders.set("X-Connecto-Version", "v1.0.0");
-              downloadHeaders.set("X-Connecto-Build", "1");
+              downloadHeaders.set("X-Connecto-Version", "v1.0.5");
+              downloadHeaders.set("X-Connecto-Build", "6");
               downloadHeaders.set("X-Connecto-CDN", "Cloudflare-Edge-Accelerated");
 
               const responseToReturn = new Response(upstreamResp.body, {
@@ -976,7 +1127,10 @@ Sitemap: https://connecto.fun/sitemap.xml
           const headers = new Headers(cdnResp.headers);
           headers.set("Access-Control-Allow-Origin", "*");
           headers.set("X-Connecto-CDN", "Cloudflare-Pages-Edge");
-          headers.set("Cache-Control", "public, max-age=31536000, s-maxage=31536000, immutable");
+          const hasVersionQuery = url.searchParams.has("v");
+          headers.set("Cache-Control", hasVersionQuery
+            ? "public, max-age=31536000, s-maxage=31536000, immutable"
+            : "public, max-age=300, s-maxage=3600");
           const responseToReturn = new Response(cdnResp.body, {
             status: 200,
             headers: headers
@@ -2529,15 +2683,18 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
         tagline: "Autonomous package installer, background updater & security vault",
         description: "Official app ecosystem client for Android. Features native 1-tap package installation via Android PackageInstaller session IPC, background app auto-updating, cryptographic SHA-256 validation, and pure OLED classic black UI.",
         category: "Services",
-        version_name: "2.2.7",
-        version_code: 76,
-        size_bytes: 17992201,
-        size_formatted: "17.2 MB",
-        sha256: "eb4e97ee98d8251b95518d52c9e32aadf4a856a61966fc5383e69c48df496f2e",
+        version_name: "2.3.0",
+        version_code: 79,
+        size_bytes: 21052805,
+        size_formatted: "20.1 MB",
+        sha256: "dd7e6688b4e777a0116889163b6383e9a2669bd9fb41ca5977ecbc8cbcd01c49",
         download_url: "https://connecto.fun/downloads/our-store.apk",
         icon_url: "https://connecto.fun/static/favicon.svg",
         accent_color: "#2563EB",
         changelog: [
+          "Added Prism Launcher (v1.0.0) to Our Store with bespoke 3D prism app icon, 3 original in-app preview screenshots (Home, Customization Studio, Lockscreen Studio), and Android 11+ package visibility.",
+          "Fixed Android 11+ Package Visibility (v2.2.9): Added com.app.shielddns, com.app.omnireader, and universal LAUNCHER intent queries to Our Store manifest so installed apps correctly show UPDATE / OPEN instead of GET.",
+          "Added OmniReader (v1.0.1) & ShieldDNS (v1.1.0) custom app icons and original in-app preview screenshots directly into Our Store.",
           "Added PSP Generator (v1.0.0) to Our Store with dedicated app icon, 3 original studio/editor/print-sheet screenshots, and Android 11+ install-state detection.",
           "Security Hardening & End-to-End SHA-256 Verification (v2.2.4): Removed session bearer tokens from catalog GET query strings, enforced SHA-256 cryptographic integrity verification on downloaded APKs, and added active PackageInstaller session-ID validation in InstallStatusReceiver.",
           "Enterprise Device Owner & Privileged System Installer Support (v2.2.3): Added StoreDeviceAdminReceiver and INSTALL_PACKAGES privileged manifest declarations with DevicePolicyManager.isDeviceOwnerApp detection, enabling zero-prompt silent OS installs and updates on managed Device Owner devices and /system/priv-app deployments.",
@@ -2886,23 +3043,32 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
         tagline: "100% offline universal file viewer for PDF, PPT/PPTX, XML, Docs, Code & Hex",
         description: "Open and read any file completely offline with zero internet permissions. Includes native PDF page rendering & text extraction, PowerPoint (.pptx/.ppt) slide deck & speaker notes viewer, Word (.docx/.doc), Excel/CSV multi-sheet grids, collapsible XML & JSON tree explorers, offline HTML/SVG & Markdown rendering, Archive (.zip/.apk/.jar) explorer with nested file opening, media playback, and a paginated Hex & Strings inspector for any binary file.",
         category: "Productivity",
-        version_name: "1.0.0",
-        version_code: 1,
-        size_bytes: 20737246,
-        size_formatted: "19.8 MB",
-        sha256: "c5a73b1aba562a6229246ae59a03fc0ce6515b15f80a9f7f96b8abef62dc61a4",
+        version_name: "1.0.5",
+        version_code: 6,
+        size_bytes: 20929430,
+        size_formatted: "20.0 MB",
+        sha256: "ad260c2d302dadf86b03284685df522ea121b47951506d009d0a53eede95ae1a",
         download_url: "https://connecto.fun/downloads/omni-reader.apk",
-        icon_url: "https://connecto.fun/static/omni_reader_logo.png",
+        icon_url: "https://connecto.fun/static/omni_reader_logo.png?v=1.0.1",
         accent_color: "#10B981",
         changelog: [
+          "v1.0.5 Adobe Reader & Excel Workspace: Floating PDF page indicator with Jump-to-Page dialog, in-PDF text search & zoom reset; built-in Excel-style spreadsheet UI with A-Z column headers, fx cell inspector bar, cell search, and bottom sheet tabs; XML inspector with Tree (Expand/Collapse All), auto-detected Table view, Pretty view, validation status, and 1-tap Copy XML.",
+          "v1.0.4 Unslop UI & Optimization: Unified slate-graphite neutral ramp with 8% ink hairline borders, single-accent discipline, strict 4dp spacing grid, tabular numerals (tnum), sentence-case copy, and calm FastOutSlowInEasing transitions without looping or bouncy motion.",
+          "v1.0.3 Motion & Transitions: Directional slide+fade+scale screen transitions, directional PPTX slide transitions with animated speaker notes, animated XML/JSON tree node expansion with rotating chevrons, smooth tab crossfades, and haptic feedback.",
+          "v1.0.2 Optimistic UI: 0ms optimistic viewer transition with shimmer skeleton & non-blocking progress bar, cached instant recent-file re-opening, search & format filter chips, optimistic delete/clear with Undo snackbar, tactile spring press animations, and 1-tap SHA-256 copy.",
+          "v1.0.1: Added custom high-craft OmniReader app logo & launcher icon and original in-app store screenshot previews.",
           "Initial Release v1.0.0: 100% offline universal file reader with zero INTERNET permission.",
           "Documents & Presentations: Native PDF page renderer with color inversion & text extraction; PPTX & legacy PPT slide deck viewer with speaker notes; DOCX, Markdown, XLSX & CSV viewers.",
           "Structured & Code: Collapsible XML & JSON tree explorers, pretty-printing, offline sandboxed HTML/SVG preview, and line-numbered source code viewer with in-file search.",
           "Archives & Universal Hex Fallback: Browse ZIP/APK/JAR/EPUB archives and open nested files directly, plus paginated Hex Dump, printable Strings extractor, and SHA-256 inspector for any file type."
         ],
         is_essential: false,
-        screenshots: [],
-        updated_at: "2026-11-30T20:00:00Z"
+        screenshots: [
+          { url: "https://connecto.fun/static/img/previews/omnireader_1.png?v=1.0.1", caption: "100% Offline Universal Reader", tag: "HOME" },
+          { url: "https://connecto.fun/static/img/previews/omnireader_2.png?v=1.0.1", caption: "XML & Source Code Viewer", tag: "XML / CODE" },
+          { url: "https://connecto.fun/static/img/previews/omnireader_3.png?v=1.0.1", caption: "PPTX Slide Deck & Notes", tag: "SLIDES" }
+        ],
+        updated_at: "2026-11-30T21:25:00Z"
       },
       {
         id: "shielddns",
@@ -2912,22 +3078,97 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
         tagline: "System-wide VPN & DNS ad blocker with encrypted DoH and live query log",
         description: "Block ads, trackers, telemetry, and malware across every app and browser on your Android phone with zero root required. Uses a local split-tunnel DNS VPN with instant 0.0.0.0/NXDOMAIN filtering, encrypted DNS-over-HTTPS (Cloudflare, AdGuard, Quad9, Google), live DNS activity log with 1-tap allow/block, community blocklist updates, Quick Settings tile, auto-start on boot, and per-app bypass.",
         category: "Utilities",
-        version_name: "1.1.0",
-        version_code: 2,
-        size_bytes: 12266470,
-        size_formatted: "11.7 MB",
-        sha256: "44f4c587228b1fec7df0d7641738088c0d29109fd878c7937d513ac72a1ad564",
+        version_name: "1.8.1",
+        version_code: 10,
+        size_bytes: 12846999,
+        size_formatted: "12.3 MB",
+        sha256: "9a475ce3ae25a44d3e800b42458a92b400f1e19d6c7ca19b29056f4032e265d3",
         download_url: "https://connecto.fun/downloads/shield-dns.apk",
-        icon_url: "https://connecto.fun/static/shield_dns_logo.png",
+        icon_url: "https://connecto.fun/static/shield_dns_logo.png?v=1.1.0",
         accent_color: "#10B981",
         changelog: [
-          "v1.1.0 Zero-Latency & In-App Upgrade: Added in-memory DNS response cache (0ms for repeated queries) and defaulted to ultra-fast protected UDP DNS with fixed 16-thread pool.",
-          "IPv6 Dual-Stack Leak Protection: Full IPv6 UDP/DNS packet codec and virtual IPv6 DNS routing so in-app SDKs and WebViews cannot bypass via IPv6.",
-          "YouTube Ad Auto-Skip & Expanded In-App Blocklists: Added optional YouTube Ad Auto-Skip Accessibility shield to skip in-app YouTube video ads instantly alongside expanded mobile ad SDK blocklists."
+          "v1.8.1 Private DNS Bypass Detector: Automatically detects when Android Private DNS (DoT) is set to a custom hostname that bypasses VPN DNS filtering and surfaces a 1-tap fix banner on the Shield dashboard."
         ],
         is_essential: false,
-        screenshots: [],
-        updated_at: "2026-11-30T20:08:00Z"
+        screenshots: [
+          { url: "https://connecto.fun/static/img/previews/shielddns_1.png?v=1.7.0", caption: "1-Tap VPN & DNS Ad Shield (80k+ Rules)", tag: "SHIELD" },
+          { url: "https://connecto.fun/static/img/previews/shielddns_2.png?v=1.7.0", caption: "Live DNS Query & Block Log", tag: "ACTIVITY" },
+          { url: "https://connecto.fun/static/img/previews/shielddns_3.png?v=1.7.0", caption: "Built-in & Community Blocklists", tag: "FILTERS" }
+        ],
+        updated_at: "2026-12-01T16:45:00Z"
+      },
+      {
+        id: "prismlauncher",
+        package_name: "com.prismlauncher.app",
+        name: "Prism Launcher",
+        badge: "OEM Customization Launcher",
+        tagline: "Customizable Android launcher with Samsung One UI, Xiaomi HyperOS & Redmi MIUI transitions",
+        description: "Transform your Android home screen, app drawer, and lockscreen with 1-tap OEM presets (Samsung One UI, Xiaomi HyperOS, Redmi MIUI, Pixel Material) and granular customization. Includes 7 live home page transitions (Smooth Slide, Cube 3D, Depth Zoom, Stack Cards, Accordion, 3D Flip, Curved Wheel), 5 app launch animations, 4 lockscreen unlock transitions, 4 clock styles, 5 icon shapes, glassmorphism dock, and animation speed control.",
+        category: "Personalization",
+        version_name: "2.4.1",
+        version_code: 16,
+        size_bytes: 2280055,
+        size_formatted: "2.2 MB",
+        sha256: "37d4dda6248f671f542418b13ebcfa80d07e0e3f57dcb3d10f21a51df9f7db7a",
+        download_url: "https://connecto.fun/downloads/prism-launcher-v2.4.1.apk",
+        icon_url: "https://connecto.fun/static/prism_launcher_logo.png?v=1.0.1",
+        accent_color: "#60A5FA",
+        changelog: [
+          "v2.4.1 Widget Swipe Handoff Fix: Attached NestedScrollConnection edge handoff on SmartWidgetStack so swiping past the first or last widget card smoothly scrolls Home Screen pages.",
+          "v2.4.0 Lockscreen Stage 6 (Final Animations & Polish): Added smooth AnimatedContent clock ticks, subtle breathing idle motion, swipe-up scale morph, RenderEffect blur transitions with API 26-30 scrim fallback, haptic feedback on preset switch, and automatic sensor/cache cleanup on unlock.",
+          "v2.3.0 Lockscreen Stage 5 (Xiaomi Depth Clock Effect): Added SubjectSegmentationHelper for on-device subject cutout & depth silhouette layering so the Lockscreen clock sits behind the subject, plus a live Depth Clock toggle in the In-Place Lockscreen Editor.",
+          "v2.2.0 Lockscreen Stage 4: Added visual color filter treatments (Mono, Warm, Cool, Duotone), Lockscreen Magazine / Photo Shuffle rotating wallpapers, and Lockscreen Preset JSON Import/Export.",
+          "v2.1.0 In-Place Lockscreen Editor, Custom Corner Shortcuts & Swipe-to-Dismiss Notifications: Added Hilt+Room+DataStore drawer-less Home Screen with AppWidgetHost picker, Material You + Icon Packs + JSON Backup/Restore, BiometricPrompt/KeyguardManager lockscreen security, long-press bottom-corner app shortcuts, horizontal swipe-to-dismiss notifications, and iPhone-style in-place Lockscreen customization.",
+          "v2.0.0 Full System-Wide UI Replacement: PrismSystemOverlayService now renders a system-wide custom Status Bar across all apps (tap or swipe down to open Prism Notification Center), intercepts hardware Volume Up/Down across all apps with our multi-stream OEM Volume Panel (Media & Ring sliders), and launches Prism Lockscreen on screen-off/wake from any app.",
+          "v1.9.0 Custom Status Bar & System-Wide Overlay Service: Replaced stock Android status bar with PrismStatusBar (live clock, notification count pill, Wi-Fi, signal, battery % & charging indicator) across Home, Lockscreen & Notification Center; added PrismSystemOverlayService (AccessibilityService) for system-wide Volume Panel key interception and screen-off/wake Lockscreen across all apps.",
+          "v1.8.0 Volume Panel & Notification Center Customization: Added 4 pre-loaded Volume Panel styles (One UI Pill, HyperOS Glass, MIUI Slim, Pixel Material) with hardware volume-key interception and multi-stream AudioManager sliders (Media, Ring, Alerts, Alarm); added 4 pre-loaded Notification Center styles (One UI Shade, HyperOS Control, MIUI Classic, Pixel Shade) accessible via swipe-down with quick toggles, brightness bar, and live multi-app notifications.",
+          "v1.7.0 Live Updating Widgets: Replaced one-shot widget reads with real-time BroadcastReceivers for ACTION_TIME_TICK (exact minute-boundary clock updates), sticky ACTION_BATTERY_CHANGED (live battery % & charging state), live notification alert count from PrismNotificationListenerService, and 4s live RAM availability polling.",
+          "v1.6.0 Unslop UI Polish & Live Lockscreen Notifications: Removed Home top-bar preset pill and Lock/Customize buttons for a clean canvas; implemented PrismNotificationListenerService (BIND_NOTIFICATION_LISTENER_SERVICE) to display live notifications from all apps on the Lockscreen with app icons and timestamps; removed looping sun-pulse animation, unified neutral Studio surfaces, and tightened 4dp spacing.",
+          "v1.5.0 Zoom-Out Edit Mode, Live Visual Previews & Recents Studio: Pinch-to-zoom-out on Home Screen opens the Launcher Edit Bar (Theme, Widgets, Recents, Settings); replaced plain transition chips with live animated preview cards (Home, App Launch, Lockscreen, Icon Shapes & live Icon Size); removed Close button in All Apps in favor of drag-down-to-close; removed Home Lock button & added Lockscreen-on-wake upgrade migration + ACTION_SCREEN_ON/OFF; added Recent Apps customization (One UI Cards, HyperOS Grid, MIUI Horizontal, Pixel Clean, RAM bar, Blur, Suggestions).",
+          "v1.4.0 Distinct OEM UI Layouts & Interactive Features: Samsung One UI (Edge Panel handle + slide-out drawer, bottom Finder Search bar, Squircle icons), Xiaomi HyperOS (5-tile interactive Control Strip for Wi-Fi/BT/DND/Lock/Edit, Glassmorphism dock, Large folders), Redmi MIUI (MIUI Search + 1-Tap RAM Boost strip, Cube 3D transitions), and Pixel Material (At-a-Glance layout, 5-column Circle grid, bottom Search Pill).",
+          "v1.3.0 Phone Integration, Recents Exclusion & Screen-Off Lockscreen: Added android:excludeFromRecents=true and taskAffinity='' so Prism Launcher never appears as a stale card in Recent Apps; added 1-tap RoleManager.ROLE_HOME default launcher prompt; added ACTION_SCREEN_OFF (RECEIVER_EXPORTED) + PowerManager.isInteractive + setShowWhenLocked(true) so Prism Lockscreen activates automatically when the phone sleeps and wakes.",
+          "v1.2.0 Homescreen & Lockscreen Clock Studio: Added independent Left/Center/Right clock position, 4 typography styles (Modern Bold, Minimal Light, Editorial Serif, Mono Tech), clock size sliders (28-56sp home, 48-92sp lockscreen), vertical offset sliders, 24h/12h clock toggle, and lockscreen notifications toggle.",
+          "v1.1.0 Widget Slides & Folder Customization: Added animated Smart Widget Stack (Clock & Weather, Live Battery Telemetry, Quick Actions) with 5 slide transitions (Smart Stack, 3D Cube Slide, Depth Fade, Card Deck, Accordion); added App Folders with Compact/Standard/Large sizing, 2–4 column grids, 4 open animations, inline rename, and LRU icon bitmap caching.",
+          "Initial Release v1.0.0: Full Android Home Launcher with Samsung One UI, Xiaomi HyperOS, Redmi MIUI & Pixel Material presets, 7 home page transitions, 5 app launch animations, interactive Lockscreen Studio with 4 clock styles & 4 unlock transitions, 5 icon shapes, and customizable grid & dock."
+        ],
+        is_essential: false,
+        screenshots: [
+          { url: "https://connecto.fun/static/img/previews/prismlauncher_1.png?v=1.0.0", caption: "OEM Home Screen & Dock", tag: "HOME" },
+          { url: "https://connecto.fun/static/img/previews/prismlauncher_2.png?v=1.0.0", caption: "Presets & Transitions Studio", tag: "STUDIO" },
+          { url: "https://connecto.fun/static/img/previews/prismlauncher_3.png?v=1.0.0", caption: "Interactive Lockscreen Studio", tag: "LOCKSCREEN" }
+        ],
+        updated_at: "2026-12-01T20:34:00Z"
+      },
+      {
+        id: "luminastudio",
+        package_name: "com.luminastudio.app",
+        name: "Lumina Studio",
+        badge: "AI Photo Studio",
+        tagline: "Remove background people, enhance HD quality & extend pictures on-device",
+        description: "Pro-grade on-device AI photo editor and enhancer. Paint or auto-detect distracting people in the background to erase them cleanly, upscale photos 2x with HDR tone recovery, edge-preserving denoise & clarity, and extend picture borders seamlessly to 16:9, 1:1, 4:5, or 9:16 with edge-aware outpainting.",
+        category: "Photography",
+        version_name: "1.0.0",
+        version_code: 1,
+        size_bytes: 1104166,
+        size_formatted: "1.1 MB",
+        sha256: "c1e2027477902cf25b4c0f1fd397a6d096b03a596955c0b401c127fd1128d899",
+        download_url: "https://connecto.fun/downloads/lumina-studio-v1.0.0.apk",
+        icon_url: "https://connecto.fun/static/lumina_studio_logo.png?v=1.0.0",
+        accent_color: "#00E5FF",
+        changelog: [
+          "Initial Release v1.0.0: Bespoke dark studio UI with Lumina aperture logo and 4 original in-app previews.",
+          "Remove Background People: Interactive brush mask + 1-tap Auto-Detect People with multi-scale pyramid inpainting.",
+          "Enhance Picture Quality: 2x super-resolution upscale, HDR tone recovery, bilateral denoise, clarity, vibrance & Before/After split slider.",
+          "Extend Picture (Outpaint): Seamlessly expand photo borders to 1:1, 4:5, 16:9, 9:16, or +25% with edge-aware texture synthesis."
+        ],
+        is_essential: false,
+        screenshots: [
+          { url: "https://connecto.fun/static/img/previews/luminastudio_1.png?v=1.0.0", caption: "AI Studio Hub & Demo Scenes", tag: "STUDIO" },
+          { url: "https://connecto.fun/static/img/previews/luminastudio_2.png?v=1.0.0", caption: "Remove Background People", tag: "MAGIC ERASER" },
+          { url: "https://connecto.fun/static/img/previews/luminastudio_3.png?v=1.0.0", caption: "HD Quality & Before/After", tag: "ENHANCE HD" },
+          { url: "https://connecto.fun/static/img/previews/luminastudio_4.png?v=1.0.0", caption: "Extend Canvas & Outpaint", tag: "EXTEND" }
+        ],
+        updated_at: "2026-12-02T13:45:00Z"
       }
     ];
 

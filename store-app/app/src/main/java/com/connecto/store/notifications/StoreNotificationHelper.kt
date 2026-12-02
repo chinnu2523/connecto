@@ -165,6 +165,7 @@ object StoreNotificationHelper {
             packageName == "com.connecto.store" || packageName == context.packageName -> "Our Store"
             packageName.contains("pdfstudio", ignoreCase = true) -> "PDF Studio"
             packageName.contains("pspgenerator", ignoreCase = true) -> "PSP Generator"
+            packageName.contains("luminastudio", ignoreCase = true) -> "Lumina Studio"
             packageName.contains("connecto", ignoreCase = true) -> "Connecto"
             else -> packageName
         }

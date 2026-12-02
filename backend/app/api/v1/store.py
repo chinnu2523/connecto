@@ -303,6 +303,37 @@ APPS_CATALOG: List[Dict[str, Any]] = [
         "updated_at": "2026-11-27T05:15:00Z"
     },
     {
+        "id": "luminastudio",
+        "package_name": "com.luminastudio.app",
+        "name": "Lumina Studio",
+        "badge": "AI Photo Studio",
+        "tagline": "Remove background people, enhance HD quality & extend pictures on-device",
+        "description": "Pro-grade on-device AI photo editor and enhancer. Paint or auto-detect distracting people in the background to erase them cleanly, upscale photos 2x with HDR tone recovery, edge-preserving denoise & clarity, and extend picture borders seamlessly to 16:9, 1:1, 4:5, or 9:16 with edge-aware outpainting.",
+        "category": "Photography",
+        "version_name": "1.0.0",
+        "version_code": 1,
+        "size_bytes": 1104166,
+        "size_formatted": "1.1 MB",
+        "sha256": "c1e2027477902cf25b4c0f1fd397a6d096b03a596955c0b401c127fd1128d899",
+        "download_url": "https://connecto.fun/downloads/lumina-studio-v1.0.0.apk",
+        "icon_url": "https://connecto.fun/static/lumina_studio_logo.png?v=1.0.0",
+        "accent_color": "#00E5FF",
+        "changelog": [
+            "Initial Release v1.0.0: Bespoke dark studio UI with Lumina aperture logo and 4 original in-app previews.",
+            "Remove Background People: Interactive brush mask + 1-tap Auto-Detect People with multi-scale pyramid inpainting.",
+            "Enhance Picture Quality: 2x super-resolution upscale, HDR tone recovery, bilateral denoise, clarity, vibrance & Before/After split slider.",
+            "Extend Picture (Outpaint): Seamlessly expand photo borders to 1:1, 4:5, 16:9, 9:16, or +25% with edge-aware texture synthesis."
+        ],
+        "is_essential": False,
+        "screenshots": [
+            {"url": "https://connecto.fun/static/img/previews/luminastudio_1.png?v=1.0.0", "caption": "AI Studio Hub & Demo Scenes", "tag": "STUDIO"},
+            {"url": "https://connecto.fun/static/img/previews/luminastudio_2.png?v=1.0.0", "caption": "Remove Background People", "tag": "MAGIC ERASER"},
+            {"url": "https://connecto.fun/static/img/previews/luminastudio_3.png?v=1.0.0", "caption": "HD Quality & Before/After", "tag": "ENHANCE HD"},
+            {"url": "https://connecto.fun/static/img/previews/luminastudio_4.png?v=1.0.0", "caption": "Extend Canvas & Outpaint", "tag": "EXTEND"}
+        ],
+        "updated_at": "2026-12-02T13:45:00Z"
+    },
+    {
         "id": "omnireader",
         "package_name": "com.app.omnireader",
         "name": "OmniReader",
@@ -310,23 +341,32 @@ APPS_CATALOG: List[Dict[str, Any]] = [
         "tagline": "100% offline universal file viewer for PDF, PPT/PPTX, XML, Docs, Code & Hex",
         "description": "Open and read any file completely offline with zero internet permissions. Includes native PDF page rendering & text extraction, PowerPoint (.pptx/.ppt) slide deck & speaker notes viewer, Word (.docx/.doc), Excel/CSV multi-sheet grids, collapsible XML & JSON tree explorers, offline HTML/SVG & Markdown rendering, Archive (.zip/.apk/.jar) explorer with nested file opening, media playback, and a paginated Hex & Strings inspector for any binary file.",
         "category": "Productivity",
-        "version_name": "1.0.0",
-        "version_code": 1,
-        "size_bytes": 20737246,
-        "size_formatted": "19.8 MB",
-        "sha256": "c5a73b1aba562a6229246ae59a03fc0ce6515b15f80a9f7f96b8abef62dc61a4",
+        "version_name": "1.0.5",
+        "version_code": 6,
+        "size_bytes": 20929430,
+        "size_formatted": "20.0 MB",
+        "sha256": "ad260c2d302dadf86b03284685df522ea121b47951506d009d0a53eede95ae1a",
         "download_url": "https://connecto.fun/downloads/omni-reader.apk",
-        "icon_url": "https://connecto.fun/static/omni_reader_logo.png",
+        "icon_url": "https://connecto.fun/static/omni_reader_logo.png?v=1.0.1",
         "accent_color": "#10B981",
         "changelog": [
+            "v1.0.5 Adobe Reader & Excel Workspace: Floating PDF page indicator with Jump-to-Page dialog, in-PDF text search & zoom reset; built-in Excel-style spreadsheet UI with A-Z column headers, fx cell inspector bar, cell search, and bottom sheet tabs; XML inspector with Tree (Expand/Collapse All), auto-detected Table view, Pretty view, validation status, and 1-tap Copy XML.",
+            "v1.0.4 Unslop UI & Optimization: Unified slate-graphite neutral ramp with 8% ink hairline borders, single-accent discipline, strict 4dp spacing grid, tabular numerals (tnum), sentence-case copy, and calm FastOutSlowInEasing transitions without looping or bouncy motion.",
+            "v1.0.3 Motion & Transitions: Directional slide+fade+scale screen transitions, directional PPTX slide transitions with animated speaker notes, animated XML/JSON tree node expansion with rotating chevrons, smooth tab crossfades, and haptic feedback.",
+            "v1.0.2 Optimistic UI: 0ms optimistic viewer transition with shimmer skeleton & non-blocking progress bar, cached instant recent-file re-opening, search & format filter chips, optimistic delete/clear with Undo snackbar, tactile spring press animations, and 1-tap SHA-256 copy.",
+            "v1.0.1: Added custom high-craft OmniReader app logo & launcher icon and original in-app store screenshot previews.",
             "Initial Release v1.0.0: 100% offline universal file reader with zero INTERNET permission.",
             "Documents & Presentations: Native PDF page renderer with color inversion & text extraction; PPTX & legacy PPT slide deck viewer with speaker notes; DOCX, Markdown, XLSX & CSV viewers.",
             "Structured & Code: Collapsible XML & JSON tree explorers, pretty-printing, offline sandboxed HTML/SVG preview, and line-numbered source code viewer with in-file search.",
             "Archives & Universal Hex Fallback: Browse ZIP/APK/JAR/EPUB archives and open nested files directly, plus paginated Hex Dump, printable Strings extractor, and SHA-256 inspector for any file type."
         ],
         "is_essential": False,
-        "screenshots": [],
-        "updated_at": "2026-11-30T20:00:00Z"
+        "screenshots": [
+            {"url": "https://connecto.fun/static/img/previews/omnireader_1.png?v=1.0.1", "caption": "100% Offline Universal Reader", "tag": "HOME"},
+            {"url": "https://connecto.fun/static/img/previews/omnireader_2.png?v=1.0.1", "caption": "XML & Source Code Viewer", "tag": "XML / CODE"},
+            {"url": "https://connecto.fun/static/img/previews/omnireader_3.png?v=1.0.1", "caption": "PPTX Slide Deck & Notes", "tag": "SLIDES"}
+        ],
+        "updated_at": "2026-11-30T21:25:00Z"
     }
 ]
 

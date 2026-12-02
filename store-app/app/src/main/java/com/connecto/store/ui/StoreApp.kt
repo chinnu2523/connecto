@@ -2172,6 +2172,27 @@ private fun getAppPreviews(appId: String): List<AppScreenshotPreview> = when (ap
         AppScreenshotPreview("previews/jarvis_2.png", "Zero-Leak On-Device Memory Vault", "MEMORY VAULT"),
         AppScreenshotPreview("previews/jarvis_3.png", "Multi-Cloud AI Engine & Personality", "SETTINGS")
     )
+    "omnireader" -> listOf(
+        AppScreenshotPreview("previews/omnireader_1.png", "100% Offline Universal Reader", "HOME"),
+        AppScreenshotPreview("previews/omnireader_2.png", "XML & Source Code Viewer", "XML / CODE"),
+        AppScreenshotPreview("previews/omnireader_3.png", "PPTX Slide Deck & Notes", "SLIDES")
+    )
+    "shielddns" -> listOf(
+        AppScreenshotPreview("previews/shielddns_1.png", "1-Tap VPN & DNS Ad Shield", "SHIELD"),
+        AppScreenshotPreview("previews/shielddns_2.png", "Live DNS Query & Block Log", "ACTIVITY"),
+        AppScreenshotPreview("previews/shielddns_3.png", "Built-in & Community Blocklists", "FILTERS")
+    )
+    "prismlauncher" -> listOf(
+        AppScreenshotPreview("previews/prismlauncher_1.png", "OEM Home Screen & Dock", "HOME"),
+        AppScreenshotPreview("previews/prismlauncher_2.png", "Presets & Transitions Studio", "STUDIO"),
+        AppScreenshotPreview("previews/prismlauncher_3.png", "Interactive Lockscreen Studio", "LOCKSCREEN")
+    )
+    "luminastudio" -> listOf(
+        AppScreenshotPreview("previews/luminastudio_1.png", "AI Studio Hub & Demo Scenes", "STUDIO"),
+        AppScreenshotPreview("previews/luminastudio_2.png", "Remove Background People", "MAGIC ERASER"),
+        AppScreenshotPreview("previews/luminastudio_3.png", "HD Quality & Before/After", "ENHANCE HD"),
+        AppScreenshotPreview("previews/luminastudio_4.png", "Extend Canvas & Outpaint", "EXTEND")
+    )
     else -> listOf(
         AppScreenshotPreview("previews/ourstore_1.png", "Curated Ecosystem Experience", "ECOSYSTEM")
     )
@@ -2741,6 +2762,38 @@ internal fun AppIconImage(appId: String, appName: String, modifier: Modifier = M
         "pspgenerator" -> {
             Image(
                 painter = painterResource(R.drawable.ic_app_pspgenerator),
+                contentDescription = appName,
+                modifier = modifier.clip(RoundedCornerShape(13.dp)),
+                contentScale = ContentScale.Crop
+            )
+        }
+        "omnireader" -> {
+            Image(
+                painter = painterResource(R.drawable.ic_app_omnireader),
+                contentDescription = appName,
+                modifier = modifier.clip(RoundedCornerShape(13.dp)),
+                contentScale = ContentScale.Crop
+            )
+        }
+        "shielddns" -> {
+            Image(
+                painter = painterResource(R.drawable.ic_app_shielddns),
+                contentDescription = appName,
+                modifier = modifier.clip(RoundedCornerShape(13.dp)),
+                contentScale = ContentScale.Crop
+            )
+        }
+        "prismlauncher" -> {
+            Image(
+                painter = painterResource(R.drawable.ic_app_prismlauncher),
+                contentDescription = appName,
+                modifier = modifier.clip(RoundedCornerShape(13.dp)),
+                contentScale = ContentScale.Crop
+            )
+        }
+        "luminastudio" -> {
+            Image(
+                painter = painterResource(R.drawable.ic_app_luminastudio),
                 contentDescription = appName,
                 modifier = modifier.clip(RoundedCornerShape(13.dp)),
                 contentScale = ContentScale.Crop
