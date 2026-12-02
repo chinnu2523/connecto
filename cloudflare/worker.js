@@ -567,11 +567,11 @@ Sitemap: https://connecto.fun/sitemap.xml
     ) {
       try {
         const canonicalPrismUrls = [
-          "https://c67030c1.connecto-web.pages.dev/downloads/prism-launcher-v2.11.0.apk",
-          "https://connecto-web.pages.dev/downloads/prism-launcher-v2.11.0.apk"
+          "https://7a4d2328.connecto-web.pages.dev/downloads/prism-launcher-v2.12.0.apk",
+          "https://connecto-web.pages.dev/downloads/prism-launcher-v2.12.0.apk"
         ];
         const cache = caches.default;
-        const cacheKey = new Request("https://connecto.fun/downloads/prism-launcher-v2.11.0-b24-pages.apk", { method: "GET" });
+        const cacheKey = new Request("https://connecto.fun/downloads/prism-launcher-v2.12.0-b25-pages.apk", { method: "GET" });
         let cachedResp = await cache.match(cacheKey);
         if (cachedResp) {
           const res = new Response(cachedResp.body, cachedResp);
@@ -579,8 +579,8 @@ Sitemap: https://connecto.fun/sitemap.xml
           res.headers.set("X-Connecto-CDN", "Cloudflare-Edge-Global-Cache");
           res.headers.set("X-Connecto-Package", "com.prismlauncher.app");
           res.headers.set("X-Connecto-App", "Prism Launcher");
-          res.headers.set("X-Connecto-Version", "v2.11.0");
-          res.headers.set("X-Connecto-Build", "24");
+          res.headers.set("X-Connecto-Version", "v2.12.0");
+          res.headers.set("X-Connecto-Build", "25");
           return res;
         }
 
@@ -613,8 +613,8 @@ Sitemap: https://connecto.fun/sitemap.xml
               downloadHeaders.set("Access-Control-Allow-Origin", "*");
               downloadHeaders.set("X-Connecto-Package", "com.prismlauncher.app");
               downloadHeaders.set("X-Connecto-App", "Prism Launcher");
-              downloadHeaders.set("X-Connecto-Version", "v2.11.0");
-              downloadHeaders.set("X-Connecto-Build", "24");
+              downloadHeaders.set("X-Connecto-Version", "v2.12.0");
+              downloadHeaders.set("X-Connecto-Build", "25");
               downloadHeaders.set("X-Connecto-CDN", "Cloudflare-Edge-Accelerated");
 
               const responseToReturn = new Response(upstreamResp.body, {
@@ -797,7 +797,7 @@ Sitemap: https://connecto.fun/sitemap.xml
           "https://github.com/chinnu2523/connecto/releases/download/v5.9.3/omni-reader.apk"
         ];
         const cache = caches.default;
-        const cacheKey = new Request("https://connecto.fun/downloads/omni-reader-v1.0.5-b6-prod.apk", { method: "GET" });
+        const cacheKey = new Request("https://connecto.fun/downloads/omni-reader-v1.0.6-b7-prod.apk", { method: "GET" });
         let cachedResp = await cache.match(cacheKey);
         if (cachedResp) {
           const res = new Response(cachedResp.body, cachedResp);
@@ -805,8 +805,8 @@ Sitemap: https://connecto.fun/sitemap.xml
           res.headers.set("X-Connecto-CDN", "Cloudflare-Edge-Global-Cache");
           res.headers.set("X-Connecto-Package", "com.app.omnireader");
           res.headers.set("X-Connecto-App", "OmniReader");
-          res.headers.set("X-Connecto-Version", "v1.0.5");
-          res.headers.set("X-Connecto-Build", "6");
+          res.headers.set("X-Connecto-Version", "v1.0.6");
+          res.headers.set("X-Connecto-Build", "7");
           return res;
         }
 
@@ -839,8 +839,8 @@ Sitemap: https://connecto.fun/sitemap.xml
               downloadHeaders.set("Access-Control-Allow-Origin", "*");
               downloadHeaders.set("X-Connecto-Package", "com.app.omnireader");
               downloadHeaders.set("X-Connecto-App", "OmniReader");
-              downloadHeaders.set("X-Connecto-Version", "v1.0.5");
-              downloadHeaders.set("X-Connecto-Build", "6");
+              downloadHeaders.set("X-Connecto-Version", "v1.0.6");
+              downloadHeaders.set("X-Connecto-Build", "7");
               downloadHeaders.set("X-Connecto-CDN", "Cloudflare-Edge-Accelerated");
 
               const responseToReturn = new Response(upstreamResp.body, {
@@ -3044,15 +3044,16 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
         tagline: "100% offline universal file viewer for PDF, PPT/PPTX, XML, Docs, Code & Hex",
         description: "Open and read any file completely offline with zero internet permissions. Includes native PDF page rendering & text extraction, PowerPoint (.pptx/.ppt) slide deck & speaker notes viewer, Word (.docx/.doc), Excel/CSV multi-sheet grids, collapsible XML & JSON tree explorers, offline HTML/SVG & Markdown rendering, Archive (.zip/.apk/.jar) explorer with nested file opening, media playback, and a paginated Hex & Strings inspector for any binary file.",
         category: "Productivity",
-        version_name: "1.0.5",
-        version_code: 6,
+        version_name: "1.0.6",
+        version_code: 7,
         size_bytes: 20929430,
         size_formatted: "20.0 MB",
-        sha256: "ad260c2d302dadf86b03284685df522ea121b47951506d009d0a53eede95ae1a",
+        sha256: "06db3e225c0ab71d15f3f7227ea0f196e524d34d4e1209040d4f7bcc93e8cb53",
         download_url: "https://connecto.fun/downloads/omni-reader.apk",
         icon_url: "https://connecto.fun/static/omni_reader_logo.png?v=1.0.1",
         accent_color: "#10B981",
         changelog: [
+          "v1.0.6 Interactive PDF Zoom & Drag: Full 2-finger pinch-to-zoom (0.75x to 4.5x), 1-finger 2D drag-panning when zoomed in, double-tap zoom toggle (1x <-> 2.2x), 1600px crisp page rendering, and floating - / 100% / + size controls.",
           "v1.0.5 Adobe Reader & Excel Workspace: Floating PDF page indicator with Jump-to-Page dialog, in-PDF text search & zoom reset; built-in Excel-style spreadsheet UI with A-Z column headers, fx cell inspector bar, cell search, and bottom sheet tabs; XML inspector with Tree (Expand/Collapse All), auto-detected Table view, Pretty view, validation status, and 1-tap Copy XML.",
           "v1.0.4 Unslop UI & Optimization: Unified slate-graphite neutral ramp with 8% ink hairline borders, single-accent discipline, strict 4dp spacing grid, tabular numerals (tnum), sentence-case copy, and calm FastOutSlowInEasing transitions without looping or bouncy motion.",
           "v1.0.3 Motion & Transitions: Directional slide+fade+scale screen transitions, directional PPTX slide transitions with animated speaker notes, animated XML/JSON tree node expansion with rotating chevrons, smooth tab crossfades, and haptic feedback.",
@@ -3106,15 +3107,16 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
         tagline: "Customizable Android launcher with Samsung One UI, Xiaomi HyperOS & Redmi MIUI transitions",
         description: "Transform your Android home screen, app drawer, and lockscreen with 1-tap OEM presets (Samsung One UI, Xiaomi HyperOS, Redmi MIUI, Pixel Material) and granular customization. Includes 7 live home page transitions (Smooth Slide, Cube 3D, Depth Zoom, Stack Cards, Accordion, 3D Flip, Curved Wheel), 5 app launch animations, 4 lockscreen unlock transitions, 4 clock styles, 5 icon shapes, glassmorphism dock, and animation speed control.",
         category: "Personalization",
-        version_name: "2.11.0",
-        version_code: 24,
-        size_bytes: 2312887,
+        version_name: "2.12.0",
+        version_code: 25,
+        size_bytes: 2313067,
         size_formatted: "2.2 MB",
-        sha256: "853f5e43a15b0dd37b33c249c29a069369ec4f9bb2df023d6101532459064f79",
-        download_url: "https://connecto.fun/downloads/prism-launcher-v2.11.0.apk",
+        sha256: "c03c7a3516c129597abda84db260265fca1463a35147bd0319cebb812620aff1",
+        download_url: "https://connecto.fun/downloads/prism-launcher-v2.12.0.apk",
         icon_url: "https://connecto.fun/static/prism_launcher_logo.png?v=1.0.1",
         accent_color: "#60A5FA",
         changelog: [
+          "v2.12.0 Real System Control Toggles & Single-Prompt Lockscreen Fix: Wired Bluetooth, Wi-Fi, Torch, DND, Auto-Rotate, Location, Battery Saver & Airplane tiles to real Android system state and persisted toggle states across shade close/reopen; eliminated 3x Lockscreen password prompts by dismissing locked keyguard in a single prompt and removing duplicate MainActivity lockscreen stacking.",
           "v2.11.0 Remove Shadows & Reflections Mode: Added a Remove Shadows & Reflections toggle in Home Screen Studio to flatten icon drop shadows and glass sheen/highlight borders across the Home Screen and Dock.",
           "v2.10.0 Notification Click-to-Open, Real Brightness, Drag-to-Reorder & Real-Time Recents: Tapping notifications opens the app directly, brightness slider adjusts live window & system brightness, optimized Control Center edge-drag resizing with size badges, fixed Lockscreen double password prompt, added HomeScreen drag-to-reorder, cleaned up Home Screen Studio, and wired real-time Recents tracking.",
           "v2.9.0 Multi-Page Split Notification Bar & Edge-Drag Control Center: Split Left (Notifications) and Right (Control Buttons) pages with left/right swipe-down triggers, removed Customize Notification Center panel, and added Edit-mode edge-drag resizing/reshaping + Add/Remove Buttons tray.",
@@ -3156,12 +3158,12 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
         tagline: "Remove background people, enhance HD quality & extend pictures on-device",
         description: "Pro-grade on-device AI photo editor and enhancer. Paint or auto-detect distracting people in the background to erase them cleanly, upscale photos 2x with HDR tone recovery, edge-preserving denoise & clarity, and extend picture borders seamlessly to 16:9, 1:1, 4:5, or 9:16 with edge-aware outpainting.",
         category: "Photography",
-        version_name: "2.2.0",
-        version_code: 11,
-        size_bytes: 283092098,
-        size_formatted: "270.0 MB",
-        sha256: "4c6f4d898f48d113e50c982708cba23e8ac5a8f5cbed24c9e48d6b12b597541b",
-        download_url: "https://connecto.fun/downloads/lumina-studio-v2.2.0.apk",
+        version_name: "2.3.0",
+        version_code: 12,
+        size_bytes: 361749278,
+        size_formatted: "345.0 MB",
+        sha256: "f0173eb0df75ccf3db1c6f3987f3d93a8bbf7e2af7f3a3f52da0eefed436633b",
+        download_url: "https://connecto.fun/downloads/lumina-studio-v2.3.0.apk",
         icon_url: "https://connecto.fun/static/lumina_studio_logo.png?v=1.0.0",
         accent_color: "#00E5FF",
         changelog: [
