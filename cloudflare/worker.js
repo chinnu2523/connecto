@@ -567,11 +567,11 @@ Sitemap: https://connecto.fun/sitemap.xml
     ) {
       try {
         const canonicalPrismUrls = [
-          "https://connecto-web.pages.dev/downloads/prism-launcher-v2.7.0.apk",
+          "https://connecto-web.pages.dev/downloads/prism-launcher-v2.8.0.apk",
           "https://github.com/chinnu2523/connecto/releases/download/v5.9.4/prism-launcher.apk"
         ];
         const cache = caches.default;
-        const cacheKey = new Request("https://connecto.fun/downloads/prism-launcher-v2.7.0-b20-pages.apk", { method: "GET" });
+        const cacheKey = new Request("https://connecto.fun/downloads/prism-launcher-v2.8.0-b21-pages.apk", { method: "GET" });
         let cachedResp = await cache.match(cacheKey);
         if (cachedResp) {
           const res = new Response(cachedResp.body, cachedResp);
@@ -579,8 +579,8 @@ Sitemap: https://connecto.fun/sitemap.xml
           res.headers.set("X-Connecto-CDN", "Cloudflare-Edge-Global-Cache");
           res.headers.set("X-Connecto-Package", "com.prismlauncher.app");
           res.headers.set("X-Connecto-App", "Prism Launcher");
-          res.headers.set("X-Connecto-Version", "v2.7.0");
-          res.headers.set("X-Connecto-Build", "20");
+          res.headers.set("X-Connecto-Version", "v2.8.0");
+          res.headers.set("X-Connecto-Build", "21");
           return res;
         }
 
@@ -613,8 +613,8 @@ Sitemap: https://connecto.fun/sitemap.xml
               downloadHeaders.set("Access-Control-Allow-Origin", "*");
               downloadHeaders.set("X-Connecto-Package", "com.prismlauncher.app");
               downloadHeaders.set("X-Connecto-App", "Prism Launcher");
-              downloadHeaders.set("X-Connecto-Version", "v2.7.0");
-              downloadHeaders.set("X-Connecto-Build", "20");
+              downloadHeaders.set("X-Connecto-Version", "v2.8.0");
+              downloadHeaders.set("X-Connecto-Build", "21");
               downloadHeaders.set("X-Connecto-CDN", "Cloudflare-Edge-Accelerated");
 
               const responseToReturn = new Response(upstreamResp.body, {
@@ -3106,15 +3106,16 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
         tagline: "Customizable Android launcher with Samsung One UI, Xiaomi HyperOS & Redmi MIUI transitions",
         description: "Transform your Android home screen, app drawer, and lockscreen with 1-tap OEM presets (Samsung One UI, Xiaomi HyperOS, Redmi MIUI, Pixel Material) and granular customization. Includes 7 live home page transitions (Smooth Slide, Cube 3D, Depth Zoom, Stack Cards, Accordion, 3D Flip, Curved Wheel), 5 app launch animations, 4 lockscreen unlock transitions, 4 clock styles, 5 icon shapes, glassmorphism dock, and animation speed control.",
         category: "Personalization",
-        version_name: "2.7.0",
-        version_code: 20,
-        size_bytes: 2280055,
+        version_name: "2.8.0",
+        version_code: 21,
+        size_bytes: 2296435,
         size_formatted: "2.2 MB",
-        sha256: "72e17602e9c41306db7b8d15becec9e08b6a29019c977fcbef6cfcc5920177db",
-        download_url: "https://connecto.fun/downloads/prism-launcher-v2.7.0.apk",
+        sha256: "413d6d9c153f65bfafdf5ba5810ba78866a71ab2c05effe81b2227198269a6e4",
+        download_url: "https://connecto.fun/downloads/prism-launcher-v2.8.0.apk",
         icon_url: "https://connecto.fun/static/prism_launcher_logo.png?v=1.0.1",
         accent_color: "#60A5FA",
         changelog: [
+          "v2.8.0 Notification Drag-Up Close, 6 Lockscreen Presets & Visual Effect Previews: Fixed drag-up-to-close anywhere inside Notification Center, added 6 distinct Lockscreen Presets (One UI Midnight, HyperOS Depth, iPhone Glass, Crimson Editorial, Sunset Amber, AMOLED Charge), and replaced text option pills with visual/animated effect & layout previews.",
           "v2.7.0 Cohesive Unslop UI Polish: Refined iPhone-style Notification Center with swipe-up & tap-outside dismiss, unified neutral surfaces and custom accent propagation across PrismStatusBar and VolumePanelOverlay, and removed deprecated icon warnings.",
           "v2.6.0 Scoped Customization & iPhone-Style Notification Center: Home Screen Studio now shows only Home Screen customization; Lockscreen customization stays in-place on the Lockscreen; redesigned Notification Center like iPhone with an Edit button for in-place Notification Center customization and swipe-to-dismiss cards.",
           "v2.5.0 Unslop UI Polish, Search Removal & iPhone-Style Clock Drag: Removed Home search bars and wired swipe-down to Notification Center, applied Unslop quiet-chrome and 4dp spacing across Home/Widget/Recents, and added direct iPhone-style draggable Clock repositioning + Depth Effect in the In-Place Lockscreen Editor.",
