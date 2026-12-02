@@ -567,11 +567,11 @@ Sitemap: https://connecto.fun/sitemap.xml
     ) {
       try {
         const canonicalPrismUrls = [
-          "https://86c84304.connecto-web.pages.dev/downloads/prism-launcher-v2.9.0.apk",
-          "https://connecto-web.pages.dev/downloads/prism-launcher-v2.9.0.apk"
+          "https://c67030c1.connecto-web.pages.dev/downloads/prism-launcher-v2.11.0.apk",
+          "https://connecto-web.pages.dev/downloads/prism-launcher-v2.11.0.apk"
         ];
         const cache = caches.default;
-        const cacheKey = new Request("https://connecto.fun/downloads/prism-launcher-v2.9.0-b22-fixed.apk", { method: "GET" });
+        const cacheKey = new Request("https://connecto.fun/downloads/prism-launcher-v2.11.0-b24-pages.apk", { method: "GET" });
         let cachedResp = await cache.match(cacheKey);
         if (cachedResp) {
           const res = new Response(cachedResp.body, cachedResp);
@@ -579,8 +579,8 @@ Sitemap: https://connecto.fun/sitemap.xml
           res.headers.set("X-Connecto-CDN", "Cloudflare-Edge-Global-Cache");
           res.headers.set("X-Connecto-Package", "com.prismlauncher.app");
           res.headers.set("X-Connecto-App", "Prism Launcher");
-          res.headers.set("X-Connecto-Version", "v2.9.0");
-          res.headers.set("X-Connecto-Build", "22");
+          res.headers.set("X-Connecto-Version", "v2.11.0");
+          res.headers.set("X-Connecto-Build", "24");
           return res;
         }
 
@@ -613,8 +613,8 @@ Sitemap: https://connecto.fun/sitemap.xml
               downloadHeaders.set("Access-Control-Allow-Origin", "*");
               downloadHeaders.set("X-Connecto-Package", "com.prismlauncher.app");
               downloadHeaders.set("X-Connecto-App", "Prism Launcher");
-              downloadHeaders.set("X-Connecto-Version", "v2.9.0");
-              downloadHeaders.set("X-Connecto-Build", "22");
+              downloadHeaders.set("X-Connecto-Version", "v2.11.0");
+              downloadHeaders.set("X-Connecto-Build", "24");
               downloadHeaders.set("X-Connecto-CDN", "Cloudflare-Edge-Accelerated");
 
               const responseToReturn = new Response(upstreamResp.body, {
@@ -3106,15 +3106,17 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
         tagline: "Customizable Android launcher with Samsung One UI, Xiaomi HyperOS & Redmi MIUI transitions",
         description: "Transform your Android home screen, app drawer, and lockscreen with 1-tap OEM presets (Samsung One UI, Xiaomi HyperOS, Redmi MIUI, Pixel Material) and granular customization. Includes 7 live home page transitions (Smooth Slide, Cube 3D, Depth Zoom, Stack Cards, Accordion, 3D Flip, Curved Wheel), 5 app launch animations, 4 lockscreen unlock transitions, 4 clock styles, 5 icon shapes, glassmorphism dock, and animation speed control.",
         category: "Personalization",
-        version_name: "2.9.0",
-        version_code: 22,
-        size_bytes: 2312823,
+        version_name: "2.11.0",
+        version_code: 24,
+        size_bytes: 2312887,
         size_formatted: "2.2 MB",
-        sha256: "03ea1ed933675d1335f66b71c8a25bf342063440337faf384b252e5c1536447e",
-        download_url: "https://connecto.fun/downloads/prism-launcher-v2.9.0.apk",
+        sha256: "853f5e43a15b0dd37b33c249c29a069369ec4f9bb2df023d6101532459064f79",
+        download_url: "https://connecto.fun/downloads/prism-launcher-v2.11.0.apk",
         icon_url: "https://connecto.fun/static/prism_launcher_logo.png?v=1.0.1",
         accent_color: "#60A5FA",
         changelog: [
+          "v2.11.0 Remove Shadows & Reflections Mode: Added a Remove Shadows & Reflections toggle in Home Screen Studio to flatten icon drop shadows and glass sheen/highlight borders across the Home Screen and Dock.",
+          "v2.10.0 Notification Click-to-Open, Real Brightness, Drag-to-Reorder & Real-Time Recents: Tapping notifications opens the app directly, brightness slider adjusts live window & system brightness, optimized Control Center edge-drag resizing with size badges, fixed Lockscreen double password prompt, added HomeScreen drag-to-reorder, cleaned up Home Screen Studio, and wired real-time Recents tracking.",
           "v2.9.0 Multi-Page Split Notification Bar & Edge-Drag Control Center: Split Left (Notifications) and Right (Control Buttons) pages with left/right swipe-down triggers, removed Customize Notification Center panel, and added Edit-mode edge-drag resizing/reshaping + Add/Remove Buttons tray.",
           "v2.8.0 Notification Drag-Up Close, 6 Lockscreen Presets & Visual Effect Previews: Fixed drag-up-to-close anywhere inside Notification Center, added 6 distinct Lockscreen Presets (One UI Midnight, HyperOS Depth, iPhone Glass, Crimson Editorial, Sunset Amber, AMOLED Charge), and replaced text option pills with visual/animated effect & layout previews.",
           "v2.7.0 Cohesive Unslop UI Polish: Refined iPhone-style Notification Center with swipe-up & tap-outside dismiss, unified neutral surfaces and custom accent propagation across PrismStatusBar and VolumePanelOverlay, and removed deprecated icon warnings.",
@@ -3154,12 +3156,12 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
         tagline: "Remove background people, enhance HD quality & extend pictures on-device",
         description: "Pro-grade on-device AI photo editor and enhancer. Paint or auto-detect distracting people in the background to erase them cleanly, upscale photos 2x with HDR tone recovery, edge-preserving denoise & clarity, and extend picture borders seamlessly to 16:9, 1:1, 4:5, or 9:16 with edge-aware outpainting.",
         category: "Photography",
-        version_name: "2.1.0",
-        version_code: 10,
-        size_bytes: 75047152,
-        size_formatted: "71.6 MB",
-        sha256: "4c44b616ef82aa2cfe87af25f7b257278c71a8908069f502e4d30708172d289c",
-        download_url: "https://connecto.fun/downloads/lumina-studio-v2.1.0.apk",
+        version_name: "2.2.0",
+        version_code: 11,
+        size_bytes: 283092098,
+        size_formatted: "270.0 MB",
+        sha256: "4c6f4d898f48d113e50c982708cba23e8ac5a8f5cbed24c9e48d6b12b597541b",
+        download_url: "https://connecto.fun/downloads/lumina-studio-v2.2.0.apk",
         icon_url: "https://connecto.fun/static/lumina_studio_logo.png?v=1.0.0",
         accent_color: "#00E5FF",
         changelog: [
