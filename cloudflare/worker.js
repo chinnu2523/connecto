@@ -567,11 +567,11 @@ Sitemap: https://connecto.fun/sitemap.xml
     ) {
       try {
         const canonicalPrismUrls = [
-          "https://connecto-web.pages.dev/downloads/prism-launcher-v2.8.0.apk",
+          "https://connecto-web.pages.dev/downloads/prism-launcher-v2.9.0.apk",
           "https://github.com/chinnu2523/connecto/releases/download/v5.9.4/prism-launcher.apk"
         ];
         const cache = caches.default;
-        const cacheKey = new Request("https://connecto.fun/downloads/prism-launcher-v2.8.0-b21-pages.apk", { method: "GET" });
+        const cacheKey = new Request("https://connecto.fun/downloads/prism-launcher-v2.9.0-b22-pages.apk", { method: "GET" });
         let cachedResp = await cache.match(cacheKey);
         if (cachedResp) {
           const res = new Response(cachedResp.body, cachedResp);
@@ -579,8 +579,8 @@ Sitemap: https://connecto.fun/sitemap.xml
           res.headers.set("X-Connecto-CDN", "Cloudflare-Edge-Global-Cache");
           res.headers.set("X-Connecto-Package", "com.prismlauncher.app");
           res.headers.set("X-Connecto-App", "Prism Launcher");
-          res.headers.set("X-Connecto-Version", "v2.8.0");
-          res.headers.set("X-Connecto-Build", "21");
+          res.headers.set("X-Connecto-Version", "v2.9.0");
+          res.headers.set("X-Connecto-Build", "22");
           return res;
         }
 
@@ -613,8 +613,8 @@ Sitemap: https://connecto.fun/sitemap.xml
               downloadHeaders.set("Access-Control-Allow-Origin", "*");
               downloadHeaders.set("X-Connecto-Package", "com.prismlauncher.app");
               downloadHeaders.set("X-Connecto-App", "Prism Launcher");
-              downloadHeaders.set("X-Connecto-Version", "v2.8.0");
-              downloadHeaders.set("X-Connecto-Build", "21");
+              downloadHeaders.set("X-Connecto-Version", "v2.9.0");
+              downloadHeaders.set("X-Connecto-Build", "22");
               downloadHeaders.set("X-Connecto-CDN", "Cloudflare-Edge-Accelerated");
 
               const responseToReturn = new Response(upstreamResp.body, {
@@ -643,11 +643,11 @@ Sitemap: https://connecto.fun/sitemap.xml
     ) {
       try {
         const canonicalLuminaUrls = [
-          "https://connecto-web.pages.dev/downloads/lumina-studio-v1.5.0.apk",
+          "https://connecto-web.pages.dev/downloads/lumina-studio-v1.6.0.apk",
           "https://github.com/chinnu2523/connecto/releases/download/v5.9.4/lumina-studio.apk"
         ];
         const cache = caches.default;
-        const cacheKey = new Request("https://connecto.fun/downloads/lumina-studio-v1.5.0-b6-pages.apk", { method: "GET" });
+        const cacheKey = new Request("https://connecto.fun/downloads/lumina-studio-v1.6.0-b7-pages.apk", { method: "GET" });
         let cachedResp = await cache.match(cacheKey);
         if (cachedResp) {
           const res = new Response(cachedResp.body, cachedResp);
@@ -655,8 +655,8 @@ Sitemap: https://connecto.fun/sitemap.xml
           res.headers.set("X-Connecto-CDN", "Cloudflare-Edge-Global-Cache");
           res.headers.set("X-Connecto-Package", "com.luminastudio.app");
           res.headers.set("X-Connecto-App", "Lumina Studio");
-          res.headers.set("X-Connecto-Version", "v1.5.0");
-          res.headers.set("X-Connecto-Build", "6");
+          res.headers.set("X-Connecto-Version", "v1.6.0");
+          res.headers.set("X-Connecto-Build", "7");
           return res;
         }
 
@@ -689,8 +689,8 @@ Sitemap: https://connecto.fun/sitemap.xml
               downloadHeaders.set("Access-Control-Allow-Origin", "*");
               downloadHeaders.set("X-Connecto-Package", "com.luminastudio.app");
               downloadHeaders.set("X-Connecto-App", "Lumina Studio");
-              downloadHeaders.set("X-Connecto-Version", "v1.5.0");
-              downloadHeaders.set("X-Connecto-Build", "6");
+              downloadHeaders.set("X-Connecto-Version", "v1.6.0");
+              downloadHeaders.set("X-Connecto-Build", "7");
               downloadHeaders.set("X-Connecto-CDN", "Cloudflare-Edge-Accelerated");
 
               const responseToReturn = new Response(upstreamResp.body, {
@@ -3106,15 +3106,16 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
         tagline: "Customizable Android launcher with Samsung One UI, Xiaomi HyperOS & Redmi MIUI transitions",
         description: "Transform your Android home screen, app drawer, and lockscreen with 1-tap OEM presets (Samsung One UI, Xiaomi HyperOS, Redmi MIUI, Pixel Material) and granular customization. Includes 7 live home page transitions (Smooth Slide, Cube 3D, Depth Zoom, Stack Cards, Accordion, 3D Flip, Curved Wheel), 5 app launch animations, 4 lockscreen unlock transitions, 4 clock styles, 5 icon shapes, glassmorphism dock, and animation speed control.",
         category: "Personalization",
-        version_name: "2.8.0",
-        version_code: 21,
-        size_bytes: 2296435,
+        version_name: "2.9.0",
+        version_code: 22,
+        size_bytes: 2312823,
         size_formatted: "2.2 MB",
-        sha256: "413d6d9c153f65bfafdf5ba5810ba78866a71ab2c05effe81b2227198269a6e4",
-        download_url: "https://connecto.fun/downloads/prism-launcher-v2.8.0.apk",
+        sha256: "03ea1ed933675d1335f66b71c8a25bf342063440337faf384b252e5c1536447e",
+        download_url: "https://connecto.fun/downloads/prism-launcher-v2.9.0.apk",
         icon_url: "https://connecto.fun/static/prism_launcher_logo.png?v=1.0.1",
         accent_color: "#60A5FA",
         changelog: [
+          "v2.9.0 Multi-Page Split Notification Bar & Edge-Drag Control Center: Split Left (Notifications) and Right (Control Buttons) pages with left/right swipe-down triggers, removed Customize Notification Center panel, and added Edit-mode edge-drag resizing/reshaping + Add/Remove Buttons tray.",
           "v2.8.0 Notification Drag-Up Close, 6 Lockscreen Presets & Visual Effect Previews: Fixed drag-up-to-close anywhere inside Notification Center, added 6 distinct Lockscreen Presets (One UI Midnight, HyperOS Depth, iPhone Glass, Crimson Editorial, Sunset Amber, AMOLED Charge), and replaced text option pills with visual/animated effect & layout previews.",
           "v2.7.0 Cohesive Unslop UI Polish: Refined iPhone-style Notification Center with swipe-up & tap-outside dismiss, unified neutral surfaces and custom accent propagation across PrismStatusBar and VolumePanelOverlay, and removed deprecated icon warnings.",
           "v2.6.0 Scoped Customization & iPhone-Style Notification Center: Home Screen Studio now shows only Home Screen customization; Lockscreen customization stays in-place on the Lockscreen; redesigned Notification Center like iPhone with an Edit button for in-place Notification Center customization and swipe-to-dismiss cards.",
@@ -3153,12 +3154,12 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
         tagline: "Remove background people, enhance HD quality & extend pictures on-device",
         description: "Pro-grade on-device AI photo editor and enhancer. Paint or auto-detect distracting people in the background to erase them cleanly, upscale photos 2x with HDR tone recovery, edge-preserving denoise & clarity, and extend picture borders seamlessly to 16:9, 1:1, 4:5, or 9:16 with edge-aware outpainting.",
         category: "Photography",
-        version_name: "1.5.0",
-        version_code: 6,
-        size_bytes: 1120550,
+        version_name: "1.6.0",
+        version_code: 7,
+        size_bytes: 1120554,
         size_formatted: "1.1 MB",
-        sha256: "bf16bd9f069b8daf239147dc6d0de2986b6f315336c1144f3b278342ce2c122d",
-        download_url: "https://connecto.fun/downloads/lumina-studio-v1.5.0.apk",
+        sha256: "08b8010d51ba502d234f1a4b4eb3309ecf992a4e7cb092fb3ed97208ae9c13ca",
+        download_url: "https://connecto.fun/downloads/lumina-studio-v1.6.0.apk",
         icon_url: "https://connecto.fun/static/lumina_studio_logo.png?v=1.0.0",
         accent_color: "#00E5FF",
         changelog: [
