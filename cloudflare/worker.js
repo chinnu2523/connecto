@@ -643,11 +643,10 @@ Sitemap: https://connecto.fun/sitemap.xml
     ) {
       try {
         const canonicalLuminaUrls = [
-          "https://connecto-web.pages.dev/downloads/lumina-studio-v1.6.0.apk",
-          "https://github.com/chinnu2523/connecto/releases/download/v5.9.4/lumina-studio.apk"
+          "https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.8.1/lumina-studio.apk"
         ];
         const cache = caches.default;
-        const cacheKey = new Request("https://connecto.fun/downloads/lumina-studio-v1.6.0-b7-pages.apk", { method: "GET" });
+        const cacheKey = new Request("https://connecto.fun/downloads/lumina-studio-v2.8.1-b18.apk", { method: "GET" });
         let cachedResp = await cache.match(cacheKey);
         if (cachedResp) {
           const res = new Response(cachedResp.body, cachedResp);
@@ -655,8 +654,8 @@ Sitemap: https://connecto.fun/sitemap.xml
           res.headers.set("X-Connecto-CDN", "Cloudflare-Edge-Global-Cache");
           res.headers.set("X-Connecto-Package", "com.luminastudio.app");
           res.headers.set("X-Connecto-App", "Lumina Studio");
-          res.headers.set("X-Connecto-Version", "v1.6.0");
-          res.headers.set("X-Connecto-Build", "7");
+          res.headers.set("X-Connecto-Version", "v2.8.1");
+          res.headers.set("X-Connecto-Build", "18");
           return res;
         }
 
@@ -689,8 +688,8 @@ Sitemap: https://connecto.fun/sitemap.xml
               downloadHeaders.set("Access-Control-Allow-Origin", "*");
               downloadHeaders.set("X-Connecto-Package", "com.luminastudio.app");
               downloadHeaders.set("X-Connecto-App", "Lumina Studio");
-              downloadHeaders.set("X-Connecto-Version", "v1.6.0");
-              downloadHeaders.set("X-Connecto-Build", "7");
+              downloadHeaders.set("X-Connecto-Version", "v2.8.1");
+              downloadHeaders.set("X-Connecto-Build", "18");
               downloadHeaders.set("X-Connecto-CDN", "Cloudflare-Edge-Accelerated");
 
               const responseToReturn = new Response(upstreamResp.body, {
@@ -705,7 +704,7 @@ Sitemap: https://connecto.fun/sitemap.xml
       } catch (err) {
         console.error("Lumina Studio download fetch error:", err);
       }
-      return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/v5.9.4/lumina-studio.apk", 302);
+      return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.8.1/lumina-studio.apk", 302);
     }
 
     // 3a-8. Cloudflare Edge Gateway for ShieldDNS APK
