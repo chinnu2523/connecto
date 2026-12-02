@@ -567,11 +567,11 @@ Sitemap: https://connecto.fun/sitemap.xml
     ) {
       try {
         const canonicalPrismUrls = [
-          "https://connecto-web.pages.dev/downloads/prism-launcher-v2.9.0.apk",
-          "https://github.com/chinnu2523/connecto/releases/download/v5.9.4/prism-launcher.apk"
+          "https://86c84304.connecto-web.pages.dev/downloads/prism-launcher-v2.9.0.apk",
+          "https://connecto-web.pages.dev/downloads/prism-launcher-v2.9.0.apk"
         ];
         const cache = caches.default;
-        const cacheKey = new Request("https://connecto.fun/downloads/prism-launcher-v2.9.0-b22-pages.apk", { method: "GET" });
+        const cacheKey = new Request("https://connecto.fun/downloads/prism-launcher-v2.9.0-b22-fixed.apk", { method: "GET" });
         let cachedResp = await cache.match(cacheKey);
         if (cachedResp) {
           const res = new Response(cachedResp.body, cachedResp);
@@ -3154,17 +3154,19 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
         tagline: "Remove background people, enhance HD quality & extend pictures on-device",
         description: "Pro-grade on-device AI photo editor and enhancer. Paint or auto-detect distracting people in the background to erase them cleanly, upscale photos 2x with HDR tone recovery, edge-preserving denoise & clarity, and extend picture borders seamlessly to 16:9, 1:1, 4:5, or 9:16 with edge-aware outpainting.",
         category: "Photography",
-        version_name: "1.6.0",
-        version_code: 7,
-        size_bytes: 1120554,
-        size_formatted: "1.1 MB",
-        sha256: "08b8010d51ba502d234f1a4b4eb3309ecf992a4e7cb092fb3ed97208ae9c13ca",
-        download_url: "https://connecto.fun/downloads/lumina-studio-v1.6.0.apk",
+        version_name: "2.0.0",
+        version_code: 8,
+        size_bytes: 75027384,
+        size_formatted: "71.6 MB",
+        sha256: "5c9a95b89add91f3bd6f5058707b5c312e1a8f2d85c6c684a0d1b0aa5d504ac4",
+        download_url: "https://connecto.fun/downloads/lumina-studio-v2.0.0.apk",
         icon_url: "https://connecto.fun/static/lumina_studio_logo.png?v=1.0.0",
         accent_color: "#00E5FF",
         changelog: [
-          "v1.2.0 Crisp Detail Preservation & Remove Background: Upgraded MagicEraser to 960px structure-guided Patch-Match (zero interior blur) and added Remove Background (Transparent PNG, Pure White, Studio Dark, Portrait Blur).",
-          "v1.1.0 Seamless Object & People Removal: Added Tap-to-Select Object segmentation.",
+          "v2.0.0 ONNX Neural AI Pipeline & Full Pro Flow: Added ONNX Runtime (NNAPI + CPU fallback) for LaMa/MI-GAN inpainting and MobileSAM segmentation, Camera capture, Pinch-to-Zoom & Pan, Mask Eraser, selectable Auto-Detect People instances, Reset to Original, and cropped full-resolution preservation.",
+          "v1.6.0 Select-Confirm-Remove UX & High-Frequency Texture Injection.",
+          "v1.5.0 Dedicated Object vs People target modes & protection guards.",
+          "v1.2.0 Remove Background (Transparent PNG, Pure White, Studio Dark, Portrait Blur).",
           "Initial Release v1.0.0: Bespoke dark studio UI with Lumina aperture logo and original in-app previews."
         ],
         is_essential: false,
