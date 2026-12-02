@@ -428,18 +428,18 @@ Sitemap: https://connecto.fun/sitemap.xml
     ) {
       try {
         const canonicalApkUrls = [
-          "https://github.com/chinnu2523/connecto/releases/download/v5.9.4/our-store.apk",
+          "https://github.com/chinnu2523/connecto/releases/download/our-store-v2.3.2/our-store.apk",
           "https://github.com/chinnu2523/connecto/releases/latest/download/our-store.apk"
         ];
         const cache = caches.default;
-        const cacheKey = new Request("https://connecto.fun/downloads/our-store-v2.3.0-b79-prod.apk", { method: "GET" });
+        const cacheKey = new Request("https://connecto.fun/downloads/our-store-v2.3.2-b81-prod.apk", { method: "GET" });
         let cachedResp = await cache.match(cacheKey);
         if (cachedResp) {
           const res = new Response(cachedResp.body, cachedResp);
           res.headers.set("CF-Cache-Status", "HIT");
           res.headers.set("X-Connecto-CDN", "Cloudflare-Edge-Global-Cache");
-          res.headers.set("X-Connecto-Store-Version", "v2.3.0");
-          res.headers.set("X-Connecto-Store-Build", "79");
+          res.headers.set("X-Connecto-Store-Version", "v2.3.2");
+          res.headers.set("X-Connecto-Store-Build", "81");
           return res;
         }
 
@@ -477,8 +477,8 @@ Sitemap: https://connecto.fun/sitemap.xml
               downloadHeaders.set("Access-Control-Allow-Origin", "*");
               downloadHeaders.set("X-Connecto-Package", "com.connecto.store");
               downloadHeaders.set("X-Connecto-App", "Our Store");
-              downloadHeaders.set("X-Connecto-Store-Version", "v2.3.0");
-              downloadHeaders.set("X-Connecto-Store-Build", "79");
+              downloadHeaders.set("X-Connecto-Store-Version", "v2.3.2");
+              downloadHeaders.set("X-Connecto-Store-Build", "81");
               downloadHeaders.set("X-Connecto-CDN", "Cloudflare-Edge-Accelerated");
 
               const responseToReturn = new Response(upstreamResp.body, {
@@ -643,11 +643,11 @@ Sitemap: https://connecto.fun/sitemap.xml
     ) {
       try {
         const canonicalLuminaUrls = [
-          "https://connecto-web.pages.dev/downloads/lumina-studio-v1.2.0.apk",
+          "https://connecto-web.pages.dev/downloads/lumina-studio-v1.3.0.apk",
           "https://github.com/chinnu2523/connecto/releases/download/v5.9.4/lumina-studio.apk"
         ];
         const cache = caches.default;
-        const cacheKey = new Request("https://connecto.fun/downloads/lumina-studio-v1.2.0-b3-pages.apk", { method: "GET" });
+        const cacheKey = new Request("https://connecto.fun/downloads/lumina-studio-v1.3.0-b4-pages.apk", { method: "GET" });
         let cachedResp = await cache.match(cacheKey);
         if (cachedResp) {
           const res = new Response(cachedResp.body, cachedResp);
@@ -655,8 +655,8 @@ Sitemap: https://connecto.fun/sitemap.xml
           res.headers.set("X-Connecto-CDN", "Cloudflare-Edge-Global-Cache");
           res.headers.set("X-Connecto-Package", "com.luminastudio.app");
           res.headers.set("X-Connecto-App", "Lumina Studio");
-          res.headers.set("X-Connecto-Version", "v1.2.0");
-          res.headers.set("X-Connecto-Build", "3");
+          res.headers.set("X-Connecto-Version", "v1.3.0");
+          res.headers.set("X-Connecto-Build", "4");
           return res;
         }
 
@@ -689,8 +689,8 @@ Sitemap: https://connecto.fun/sitemap.xml
               downloadHeaders.set("Access-Control-Allow-Origin", "*");
               downloadHeaders.set("X-Connecto-Package", "com.luminastudio.app");
               downloadHeaders.set("X-Connecto-App", "Lumina Studio");
-              downloadHeaders.set("X-Connecto-Version", "v1.2.0");
-              downloadHeaders.set("X-Connecto-Build", "3");
+              downloadHeaders.set("X-Connecto-Version", "v1.3.0");
+              downloadHeaders.set("X-Connecto-Build", "4");
               downloadHeaders.set("X-Connecto-CDN", "Cloudflare-Edge-Accelerated");
 
               const responseToReturn = new Response(upstreamResp.body, {
@@ -2683,15 +2683,16 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
         tagline: "Autonomous package installer, background updater & security vault",
         description: "Official app ecosystem client for Android. Features native 1-tap package installation via Android PackageInstaller session IPC, background app auto-updating, cryptographic SHA-256 validation, and pure OLED classic black UI.",
         category: "Services",
-        version_name: "2.3.0",
-        version_code: 79,
-        size_bytes: 21052805,
-        size_formatted: "20.1 MB",
-        sha256: "dd7e6688b4e777a0116889163b6383e9a2669bd9fb41ca5977ecbc8cbcd01c49",
+        version_name: "2.3.2",
+        version_code: 81,
+        size_bytes: 22914322,
+        size_formatted: "21.9 MB",
+        sha256: "7527c9d5c2494b3614e43a1a924b63ea2fd6f66d76e6f5e7db235f2fb1ae6a77",
         download_url: "https://connecto.fun/downloads/our-store.apk",
         icon_url: "https://connecto.fun/static/favicon.svg",
         accent_color: "#2563EB",
         changelog: [
+          "Added Lumina Studio (com.luminastudio.app) with custom Lumina aperture logo, all 5 original studio/eraser/remove-bg/HD/outpaint preview screenshots, and Android 11+ package visibility (v2.3.2).",
           "Added Prism Launcher (v1.0.0) to Our Store with bespoke 3D prism app icon, 3 original in-app preview screenshots (Home, Customization Studio, Lockscreen Studio), and Android 11+ package visibility.",
           "Fixed Android 11+ Package Visibility (v2.2.9): Added com.app.shielddns, com.app.omnireader, and universal LAUNCHER intent queries to Our Store manifest so installed apps correctly show UPDATE / OPEN instead of GET.",
           "Added OmniReader (v1.0.1) & ShieldDNS (v1.1.0) custom app icons and original in-app preview screenshots directly into Our Store.",
@@ -3151,12 +3152,12 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
         tagline: "Remove background people, enhance HD quality & extend pictures on-device",
         description: "Pro-grade on-device AI photo editor and enhancer. Paint or auto-detect distracting people in the background to erase them cleanly, upscale photos 2x with HDR tone recovery, edge-preserving denoise & clarity, and extend picture borders seamlessly to 16:9, 1:1, 4:5, or 9:16 with edge-aware outpainting.",
         category: "Photography",
-        version_name: "1.2.0",
-        version_code: 3,
+        version_name: "1.3.0",
+        version_code: 4,
         size_bytes: 1120550,
         size_formatted: "1.1 MB",
-        sha256: "a2abc62335005e861a0e9d4b7d6e962df91b221028efa06d38d020078186a54a",
-        download_url: "https://connecto.fun/downloads/lumina-studio-v1.2.0.apk",
+        sha256: "63281e2e4b2a0e233a414e5d2540425cd1aba7c028cc4e13973de657e5df1e68",
+        download_url: "https://connecto.fun/downloads/lumina-studio-v1.3.0.apk",
         icon_url: "https://connecto.fun/static/lumina_studio_logo.png?v=1.0.0",
         accent_color: "#00E5FF",
         changelog: [
