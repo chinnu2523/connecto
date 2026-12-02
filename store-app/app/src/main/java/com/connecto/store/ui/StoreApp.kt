@@ -2190,6 +2190,7 @@ private fun getAppPreviews(appId: String): List<AppScreenshotPreview> = when (ap
     "luminastudio" -> listOf(
         AppScreenshotPreview("previews/luminastudio_1.png", "AI Studio Hub & Demo Scenes", "STUDIO"),
         AppScreenshotPreview("previews/luminastudio_2.png", "Remove Background People", "MAGIC ERASER"),
+        AppScreenshotPreview("previews/luminastudio_5.png", "1-Tap Remove Background (PNG)", "REMOVE BG"),
         AppScreenshotPreview("previews/luminastudio_3.png", "HD Quality & Before/After", "ENHANCE HD"),
         AppScreenshotPreview("previews/luminastudio_4.png", "Extend Canvas & Outpaint", "EXTEND")
     )
