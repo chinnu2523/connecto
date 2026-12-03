@@ -643,10 +643,10 @@ Sitemap: https://connecto.fun/sitemap.xml
     ) {
       try {
         const canonicalLuminaUrls = [
-          "https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.8.1/lumina-studio.apk"
+          "https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.9.0/lumina-studio.apk"
         ];
         const cache = caches.default;
-        const cacheKey = new Request("https://connecto.fun/downloads/lumina-studio-v2.8.1-b18.apk", { method: "GET" });
+        const cacheKey = new Request("https://connecto.fun/downloads/lumina-studio-v2.9.0-b19.apk", { method: "GET" });
         let cachedResp = await cache.match(cacheKey);
         if (cachedResp) {
           const res = new Response(cachedResp.body, cachedResp);
@@ -654,8 +654,8 @@ Sitemap: https://connecto.fun/sitemap.xml
           res.headers.set("X-Connecto-CDN", "Cloudflare-Edge-Global-Cache");
           res.headers.set("X-Connecto-Package", "com.luminastudio.app");
           res.headers.set("X-Connecto-App", "Lumina Studio");
-          res.headers.set("X-Connecto-Version", "v2.8.1");
-          res.headers.set("X-Connecto-Build", "18");
+          res.headers.set("X-Connecto-Version", "v2.9.0");
+          res.headers.set("X-Connecto-Build", "19");
           return res;
         }
 
@@ -704,7 +704,7 @@ Sitemap: https://connecto.fun/sitemap.xml
       } catch (err) {
         console.error("Lumina Studio download fetch error:", err);
       }
-      return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.8.1/lumina-studio.apk", 302);
+      return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.9.0/lumina-studio.apk", 302);
     }
 
     // 3a-8. Cloudflare Edge Gateway for ShieldDNS APK
@@ -3157,15 +3157,16 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
         tagline: "Remove background people, enhance HD quality & extend pictures on-device",
         description: "Pro-grade on-device AI photo editor and enhancer. Paint or auto-detect distracting people in the background to erase them cleanly, upscale photos 2x with HDR tone recovery, edge-preserving denoise & clarity, and extend picture borders seamlessly to 16:9, 1:1, 4:5, or 9:16 with edge-aware outpainting.",
         category: "Photography",
-        version_name: "2.8.1",
-        version_code: 18,
-        size_bytes: 375607858,
-        size_formatted: "358.2 MB",
-        sha256: "d718ef588692ece30c48d2dbe7db53b07dc2b9174f3cb9c9d73626f76b3fe48b",
-        download_url: "https://connecto.fun/downloads/lumina-studio-v2.8.1.apk",
+        version_name: "2.9.0",
+        version_code: 19,
+        size_bytes: 387651092,
+        size_formatted: "369.7 MB",
+        sha256: "e946a6194810ac71ccb8c469d6e85ba659b7a6b1332c36dc682de03aea884d80",
+        download_url: "https://connecto.fun/downloads/lumina-studio-v2.9.0.apk",
         icon_url: "https://connecto.fun/static/lumina_studio_logo.png?v=1.0.0",
         accent_color: "#00E5FF",
         changelog: [
+          "v2.9.0 Shadow & Reflection Removal + Authenticated Box Server: Added Material-Aware Shadow Relighting ('Remove only this shadow'), Object Reflection Removal ('Also remove reflection'), Glass Reflection Separation (ONNX), and authenticated Tailscale server queue with automatic on-device fallback.",
           "v2.0.0 ONNX Neural AI Pipeline & Full Pro Flow: Added ONNX Runtime (NNAPI + CPU fallback) for LaMa/MI-GAN inpainting and MobileSAM segmentation, Camera capture, Pinch-to-Zoom & Pan, Mask Eraser, selectable Auto-Detect People instances, Reset to Original, and cropped full-resolution preservation.",
           "v1.6.0 Select-Confirm-Remove UX & High-Frequency Texture Injection.",
           "v1.5.0 Dedicated Object vs People target modes & protection guards.",
@@ -3180,7 +3181,7 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
           { url: "https://connecto.fun/static/img/previews/luminastudio_3.png?v=1.0.0", caption: "HD Quality & Before/After", tag: "ENHANCE HD" },
           { url: "https://connecto.fun/static/img/previews/luminastudio_4.png?v=1.0.0", caption: "Extend Canvas & Outpaint", tag: "EXTEND" }
         ],
-        updated_at: "2026-12-02T13:45:00Z"
+        updated_at: "2026-12-03T15:55:00Z"
       }
     ];
 
