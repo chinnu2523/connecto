@@ -643,10 +643,10 @@ Sitemap: https://connecto.fun/sitemap.xml
     ) {
       try {
         const canonicalLuminaUrls = [
-          "https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.10.0/lumina-studio.apk"
+          "https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.11.0/lumina-studio.apk"
         ];
         const cache = caches.default;
-        const cacheKey = new Request("https://connecto.fun/downloads/lumina-studio-v2.10.0-b20.apk", { method: "GET" });
+        const cacheKey = new Request("https://connecto.fun/downloads/lumina-studio-v2.11.0-b21.apk", { method: "GET" });
         let cachedResp = await cache.match(cacheKey);
         if (cachedResp) {
           const res = new Response(cachedResp.body, cachedResp);
@@ -654,8 +654,8 @@ Sitemap: https://connecto.fun/sitemap.xml
           res.headers.set("X-Connecto-CDN", "Cloudflare-Edge-Global-Cache");
           res.headers.set("X-Connecto-Package", "com.luminastudio.app");
           res.headers.set("X-Connecto-App", "Lumina Studio");
-          res.headers.set("X-Connecto-Version", "v2.10.0");
-          res.headers.set("X-Connecto-Build", "20");
+          res.headers.set("X-Connecto-Version", "v2.11.0");
+          res.headers.set("X-Connecto-Build", "21");
           return res;
         }
 
@@ -704,7 +704,7 @@ Sitemap: https://connecto.fun/sitemap.xml
       } catch (err) {
         console.error("Lumina Studio download fetch error:", err);
       }
-      return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.10.0/lumina-studio.apk", 302);
+      return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.11.0/lumina-studio.apk", 302);
     }
 
     // 3a-8. Cloudflare Edge Gateway for ShieldDNS APK
@@ -3157,15 +3157,16 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
         tagline: "Remove background people, enhance HD quality & extend pictures on-device",
         description: "Pro-grade on-device AI photo editor and enhancer. Paint or auto-detect distracting people in the background to erase them cleanly, upscale photos 2x with HDR tone recovery, edge-preserving denoise & clarity, and extend picture borders seamlessly to 16:9, 1:1, 4:5, or 9:16 with edge-aware outpainting.",
         category: "Photography",
-        version_name: "2.10.0",
-        version_code: 20,
-        size_bytes: 387651100,
+        version_name: "2.11.0",
+        version_code: 21,
+        size_bytes: 387667484,
         size_formatted: "369.7 MB",
-        sha256: "765186ebba63e31a5370e8f6eafb6517ee72a96d8be4dabfed5950c89a82ccee",
-        download_url: "https://connecto.fun/downloads/lumina-studio-v2.10.0.apk",
+        sha256: "650822ec011ca57b761acd965aae0cf7b8846777675a9cc872be037a4b1ee806",
+        download_url: "https://connecto.fun/downloads/lumina-studio-v2.11.0.apk",
         icon_url: "https://connecto.fun/static/lumina_studio_logo.png?v=1.0.0",
         accent_color: "#22D3EE",
         changelog: [
+          "v2.11.0 Magic Fix, Light Reflections, Beautify & 1-Shot Box Server: Added 5-tool editor (Person, Object, Shadow, Light Reflections, Enhance, Beautify, Auto Magic Fix), 1-shot Box Server person/object removal, Soften dappled light mode, Light-reflection-only scanner (eyeglasses protected), and Before/After split alignment fix.",
           "v2.10.0 Darkroom Studio UI Redesign: 2x2 Bento tool grid, specular darkroom hero stage, spring-animated editor dock, and direct Shadow & Glass entry.",
           "v2.9.0 Shadow & Reflection Removal + Authenticated Box Server: Added Material-Aware Shadow Relighting ('Remove only this shadow'), Object Reflection Removal ('Also remove reflection'), Glass Reflection Separation (ONNX), and authenticated Tailscale server queue with automatic on-device fallback.",
           "v2.0.0 ONNX Neural AI Pipeline & Full Pro Flow: Added ONNX Runtime (NNAPI + CPU fallback) for LaMa/MI-GAN inpainting and MobileSAM segmentation, Camera capture, Pinch-to-Zoom & Pan, Mask Eraser, selectable Auto-Detect People instances, Reset to Original, and cropped full-resolution preservation.",
