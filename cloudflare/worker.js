@@ -643,10 +643,10 @@ Sitemap: https://connecto.fun/sitemap.xml
     ) {
       try {
         const canonicalLuminaUrls = [
-          "https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.11.0/lumina-studio.apk"
+          "https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.12.0/lumina-studio-v2.12.0-b22.apk"
         ];
         const cache = caches.default;
-        const cacheKey = new Request("https://connecto.fun/downloads/lumina-studio-v2.11.0-b21.apk", { method: "GET" });
+        const cacheKey = new Request("https://connecto.fun/downloads/lumina-studio-v2.12.0-b22.apk", { method: "GET" });
         let cachedResp = await cache.match(cacheKey);
         if (cachedResp) {
           const res = new Response(cachedResp.body, cachedResp);
@@ -654,8 +654,8 @@ Sitemap: https://connecto.fun/sitemap.xml
           res.headers.set("X-Connecto-CDN", "Cloudflare-Edge-Global-Cache");
           res.headers.set("X-Connecto-Package", "com.luminastudio.app");
           res.headers.set("X-Connecto-App", "Lumina Studio");
-          res.headers.set("X-Connecto-Version", "v2.11.0");
-          res.headers.set("X-Connecto-Build", "21");
+          res.headers.set("X-Connecto-Version", "v2.12.0");
+          res.headers.set("X-Connecto-Build", "22");
           return res;
         }
 
@@ -704,7 +704,7 @@ Sitemap: https://connecto.fun/sitemap.xml
       } catch (err) {
         console.error("Lumina Studio download fetch error:", err);
       }
-      return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.11.0/lumina-studio.apk", 302);
+      return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.12.0/lumina-studio-v2.12.0-b22.apk", 302);
     }
 
     // 3a-8. Cloudflare Edge Gateway for ShieldDNS APK
@@ -3157,15 +3157,16 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
         tagline: "Remove background people, enhance HD quality & extend pictures on-device",
         description: "Pro-grade on-device AI photo editor and enhancer. Paint or auto-detect distracting people in the background to erase them cleanly, upscale photos 2x with HDR tone recovery, edge-preserving denoise & clarity, and extend picture borders seamlessly to 16:9, 1:1, 4:5, or 9:16 with edge-aware outpainting.",
         category: "Photography",
-        version_name: "2.11.0",
-        version_code: 21,
-        size_bytes: 387667484,
+        version_name: "2.12.0",
+        version_code: 22,
+        size_bytes: 387683868,
         size_formatted: "369.7 MB",
-        sha256: "650822ec011ca57b761acd965aae0cf7b8846777675a9cc872be037a4b1ee806",
-        download_url: "https://connecto.fun/downloads/lumina-studio-v2.11.0.apk",
+        sha256: "3bdf1dce24a062ad09f87e51cb9dc185c21621fb45f9a47566de4c035735ebc1",
+        download_url: "https://connecto.fun/downloads/lumina-studio-v2.12.0.apk",
         icon_url: "https://connecto.fun/static/lumina_studio_logo.png?v=1.0.0",
         accent_color: "#22D3EE",
         changelog: [
+          "v2.12.0 Reflection Analyzer & Removal Rebuild + Magic Fix Fixes: Open-vocabulary reflection analyzer (CLIPSeg + MobileSAM + per-type verification for water, wet floor, mirror, car glass, glass window, screen, shiny metal, glare, eyeglasses), Mirror clarity slider (default 70%) + per-candidate strength slider + type/reason labels, sky gradient continuation for large holes, shadow harmonization ring guard, and honest Magic Fix step reporting.",
           "v2.11.0 Magic Fix, Light Reflections, Beautify & 1-Shot Box Server: Added 5-tool editor (Person, Object, Shadow, Light Reflections, Enhance, Beautify, Auto Magic Fix), 1-shot Box Server person/object removal, Soften dappled light mode, Light-reflection-only scanner (eyeglasses protected), and Before/After split alignment fix.",
           "v2.10.0 Darkroom Studio UI Redesign: 2x2 Bento tool grid, specular darkroom hero stage, spring-animated editor dock, and direct Shadow & Glass entry.",
           "v2.9.0 Shadow & Reflection Removal + Authenticated Box Server: Added Material-Aware Shadow Relighting ('Remove only this shadow'), Object Reflection Removal ('Also remove reflection'), Glass Reflection Separation (ONNX), and authenticated Tailscale server queue with automatic on-device fallback.",
