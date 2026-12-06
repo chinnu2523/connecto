@@ -644,7 +644,10 @@ Sitemap: https://connecto.fun/sitemap.xml
       if (cleanPath === "/downloads/lumina-studio-v2.12.0.apk") {
         return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.12.0/app-release.apk", 302);
       }
-      return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.13.0/app-release.apk", 302);
+      if (cleanPath === "/downloads/lumina-studio-v2.13.0.apk") {
+        return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.13.0/app-release.apk", 302);
+      }
+      return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.14.0/app-release.apk", 302);
     }
 
     // 3a-8. Cloudflare Edge Gateway for ShieldDNS APK
@@ -3098,16 +3101,17 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
         tagline: "Remove background people, enhance HD quality & extend pictures on-device",
         description: "Pro-grade on-device AI photo editor and enhancer. Paint or auto-detect distracting people in the background to erase them cleanly, upscale photos 2x with HDR tone recovery, edge-preserving denoise & clarity, and extend picture borders seamlessly to 16:9, 1:1, 4:5, or 9:16 with edge-aware outpainting.",
         category: "Photography",
-        version_name: "2.13.0",
-        version_code: 23,
+        version_name: "2.14.0",
+        version_code: 24,
         size_bytes: 83662126,
         size_formatted: "79.8 MB",
-        sha256: "9c73c52f08ba15fcf40a6b75f933e350623756aacf4c4d5cdf3c1f35bd4035ea",
-        download_url: "https://connecto.fun/downloads/lumina-studio-v2.13.0.apk",
-        rollback_url: "https://connecto.fun/downloads/lumina-studio-v2.12.0.apk",
+        sha256: "4b752373622f8450d088db4e6b6a9f632f00b12db2b32712422ff7aebc4923d7",
+        download_url: "https://connecto.fun/downloads/lumina-studio-v2.14.0.apk",
+        rollback_url: "https://connecto.fun/downloads/lumina-studio-v2.13.0.apk",
         icon_url: "https://connecto.fun/static/lumina_studio_logo.png?v=1.0.0",
         accent_color: "#22D3EE",
         changelog: [
+          "v2.14.0 Server-First Thin Client + Smart Transfer: Photo uploaded once per session (/image/upload, SHA-256 deduplicated) with /detect, /shadow/detect, /reflection/scan, /jobs/submit, live step progress & ETA, StrictMode zero-ANR guard, explicit on-device fallback prompt when offline, and /status dashboard.",
           "v2.13.0 Slim APK (79.8 MB) + On-Demand Models + Per-Install Pairing: Moved 233.9 MB of ONNX models out of the APK to on-demand download with SHA-256 & HTTP Range resume, replaced static token with per-install HMAC pairing, improved reflection recall & car-glass contrast preservation, and smoothed sky continuation.",
           "v2.12.0 Reflection Analyzer & Removal Rebuild + Magic Fix Fixes: Open-vocabulary reflection analyzer (CLIPSeg + MobileSAM + per-type verification for water, wet floor, mirror, car glass, glass window, screen, shiny metal, glare, eyeglasses), Mirror clarity slider (default 70%) + per-candidate strength slider + type/reason labels, sky gradient continuation for large holes, shadow harmonization ring guard, and honest Magic Fix step reporting.",
           "v2.11.0 Magic Fix, Light Reflections, Beautify & 1-Shot Box Server: Added 5-tool editor (Person, Object, Shadow, Light Reflections, Enhance, Beautify, Auto Magic Fix), 1-shot Box Server person/object removal, Soften dappled light mode, Light-reflection-only scanner (eyeglasses protected), and Before/After split alignment fix.",
