@@ -476,23 +476,54 @@ object ApkInstaller {
 
     /**
      * Triggers the native system uninstallation dialog for [packageName].
+     * Requires android.permission.REQUEST_DELETE_PACKAGES in AndroidManifest.xml on Android 9+.
      */
     fun uninstallPackage(context: Context, packageName: String) {
+        val packageUri = Uri.parse("package:$packageName")
         try {
-            val packageUri = Uri.parse("package:$packageName")
-            val uninstallIntent = Intent(Intent.ACTION_UNINSTALL_PACKAGE, packageUri).apply {
-                putExtra(Intent.EXTRA_RETURN_RESULT, true)
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            context.startActivity(uninstallIntent)
-        } catch (e: Exception) {
-            try {
-                val deleteIntent = Intent(Intent.ACTION_DELETE, Uri.parse("package:$packageName")).apply {
+            val deleteIntent = Intent(Intent.ACTION_DELETE, packageUri).apply {
+                if (context !is android.app.Activity) {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
-                context.startActivity(deleteIntent)
-            } catch (fallbackEx: Exception) {
-                Log.e(TAG, "Failed to launch package uninstaller", fallbackEx)
+            }
+            context.startActivity(deleteIntent)
+        } catch (e: Exception) {
+            Log.w(TAG, "ACTION_DELETE failed, trying PackageInstaller.uninstall: ${e.message}")
+            try {
+                val pi = context.packageManager.packageInstaller
+                val statusIntent = Intent(context, InstallStatusReceiver::class.java).apply {
+                    action = "com.connecto.store.ACTION_INSTALL_STATUS"
+                    putExtra("package_name", packageName)
+                }
+                val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+                } else {
+                    PendingIntent.FLAG_UPDATE_CURRENT
+                }
+                val pendingIntent = PendingIntent.getBroadcast(
+                    context,
+                    packageName.hashCode() and 0x7FFFFFFF,
+                    statusIntent,
+                    flags
+                )
+                pi.uninstall(packageName, pendingIntent.intentSender)
+            } catch (piEx: Exception) {
+                Log.w(TAG, "PackageInstaller.uninstall failed, opening App Info: ${piEx.message}")
+                try {
+                    val settingsIntent = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri).apply {
+                        if (context !is android.app.Activity) {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                    }
+                    context.startActivity(settingsIntent)
+                } catch (fallbackEx: Exception) {
+                    Log.e(TAG, "Failed to launch package uninstaller", fallbackEx)
+                    android.widget.Toast.makeText(
+                        context,
+                        "Unable to open uninstaller for $packageName",
+                        android.widget.Toast.LENGTH_SHORT
+                    ).show()
+                }
             }
         }
     }

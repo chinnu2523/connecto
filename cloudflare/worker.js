@@ -428,18 +428,18 @@ Sitemap: https://connecto.fun/sitemap.xml
     ) {
       try {
         const canonicalApkUrls = [
-          "https://github.com/chinnu2523/connecto/releases/download/our-store-v2.3.2/our-store.apk",
+          "https://github.com/chinnu2523/connecto/releases/download/our-store-v2.3.3/our-store.apk",
           "https://github.com/chinnu2523/connecto/releases/latest/download/our-store.apk"
         ];
         const cache = caches.default;
-        const cacheKey = new Request("https://connecto.fun/downloads/our-store-v2.3.2-b81-prod.apk", { method: "GET" });
+        const cacheKey = new Request("https://connecto.fun/downloads/our-store-v2.3.3-b82-prod.apk", { method: "GET" });
         let cachedResp = await cache.match(cacheKey);
         if (cachedResp) {
           const res = new Response(cachedResp.body, cachedResp);
           res.headers.set("CF-Cache-Status", "HIT");
           res.headers.set("X-Connecto-CDN", "Cloudflare-Edge-Global-Cache");
-          res.headers.set("X-Connecto-Store-Version", "v2.3.2");
-          res.headers.set("X-Connecto-Store-Build", "81");
+          res.headers.set("X-Connecto-Store-Version", "v2.3.3");
+          res.headers.set("X-Connecto-Store-Build", "82");
           return res;
         }
 
@@ -477,8 +477,8 @@ Sitemap: https://connecto.fun/sitemap.xml
               downloadHeaders.set("Access-Control-Allow-Origin", "*");
               downloadHeaders.set("X-Connecto-Package", "com.connecto.store");
               downloadHeaders.set("X-Connecto-App", "Our Store");
-              downloadHeaders.set("X-Connecto-Store-Version", "v2.3.2");
-              downloadHeaders.set("X-Connecto-Store-Build", "81");
+              downloadHeaders.set("X-Connecto-Store-Version", "v2.3.3");
+              downloadHeaders.set("X-Connecto-Store-Build", "82");
               downloadHeaders.set("X-Connecto-CDN", "Cloudflare-Edge-Accelerated");
 
               const responseToReturn = new Response(upstreamResp.body, {
@@ -642,11 +642,14 @@ Sitemap: https://connecto.fun/sitemap.xml
       cleanPath.includes("lumina-studio") && cleanPath.endsWith(".apk")
     ) {
       try {
+        if (cleanPath === "/downloads/lumina-studio-v2.12.0.apk") {
+          return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.12.0/app-release.apk", 302);
+        }
         const canonicalLuminaUrls = [
-          "https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.12.0/lumina-studio-v2.12.0-b22.apk"
+          "https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.13.0/app-release.apk"
         ];
         const cache = caches.default;
-        const cacheKey = new Request("https://connecto.fun/downloads/lumina-studio-v2.12.0-b22.apk", { method: "GET" });
+        const cacheKey = new Request("https://connecto.fun/downloads/lumina-studio-v2.13.0-b23.apk", { method: "GET" });
         let cachedResp = await cache.match(cacheKey);
         if (cachedResp) {
           const res = new Response(cachedResp.body, cachedResp);
@@ -654,8 +657,8 @@ Sitemap: https://connecto.fun/sitemap.xml
           res.headers.set("X-Connecto-CDN", "Cloudflare-Edge-Global-Cache");
           res.headers.set("X-Connecto-Package", "com.luminastudio.app");
           res.headers.set("X-Connecto-App", "Lumina Studio");
-          res.headers.set("X-Connecto-Version", "v2.12.0");
-          res.headers.set("X-Connecto-Build", "22");
+          res.headers.set("X-Connecto-Version", "v2.13.0");
+          res.headers.set("X-Connecto-Build", "23");
           return res;
         }
 
@@ -704,7 +707,7 @@ Sitemap: https://connecto.fun/sitemap.xml
       } catch (err) {
         console.error("Lumina Studio download fetch error:", err);
       }
-      return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.12.0/lumina-studio-v2.12.0-b22.apk", 302);
+      return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.13.0/app-release.apk", 302);
     }
 
     // 3a-8. Cloudflare Edge Gateway for ShieldDNS APK
@@ -2682,15 +2685,16 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
         tagline: "Autonomous package installer, background updater & security vault",
         description: "Official app ecosystem client for Android. Features native 1-tap package installation via Android PackageInstaller session IPC, background app auto-updating, cryptographic SHA-256 validation, and pure OLED classic black UI.",
         category: "Services",
-        version_name: "2.3.2",
-        version_code: 81,
+        version_name: "2.3.3",
+        version_code: 82,
         size_bytes: 22914322,
         size_formatted: "21.9 MB",
-        sha256: "7527c9d5c2494b3614e43a1a924b63ea2fd6f66d76e6f5e7db235f2fb1ae6a77",
+        sha256: "7528c5b920b446a5f32443f641d245dece699fb19f130d3c4affd43c14d60ae3",
         download_url: "https://connecto.fun/downloads/our-store.apk",
         icon_url: "https://connecto.fun/static/favicon.svg",
         accent_color: "#2563EB",
         changelog: [
+          "Fixed In-Store Uninstall Button (v2.3.3): Added android.permission.REQUEST_DELETE_PACKAGES to AndroidManifest.xml and replaced deprecated ACTION_UNINSTALL_PACKAGE with ACTION_DELETE (+ PackageInstaller.uninstall & App Info fallbacks) so uninstall dialogs open reliably on Android 9-16+.",
           "Added Lumina Studio (com.luminastudio.app) with custom Lumina aperture logo, all 5 original studio/eraser/remove-bg/HD/outpaint preview screenshots, and Android 11+ package visibility (v2.3.2).",
           "Added Prism Launcher (v1.0.0) to Our Store with bespoke 3D prism app icon, 3 original in-app preview screenshots (Home, Customization Studio, Lockscreen Studio), and Android 11+ package visibility.",
           "Fixed Android 11+ Package Visibility (v2.2.9): Added com.app.shielddns, com.app.omnireader, and universal LAUNCHER intent queries to Our Store manifest so installed apps correctly show UPDATE / OPEN instead of GET.",
@@ -3157,15 +3161,17 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
         tagline: "Remove background people, enhance HD quality & extend pictures on-device",
         description: "Pro-grade on-device AI photo editor and enhancer. Paint or auto-detect distracting people in the background to erase them cleanly, upscale photos 2x with HDR tone recovery, edge-preserving denoise & clarity, and extend picture borders seamlessly to 16:9, 1:1, 4:5, or 9:16 with edge-aware outpainting.",
         category: "Photography",
-        version_name: "2.12.0",
-        version_code: 22,
-        size_bytes: 387683868,
-        size_formatted: "369.7 MB",
-        sha256: "3bdf1dce24a062ad09f87e51cb9dc185c21621fb45f9a47566de4c035735ebc1",
-        download_url: "https://connecto.fun/downloads/lumina-studio-v2.12.0.apk",
+        version_name: "2.13.0",
+        version_code: 23,
+        size_bytes: 83662126,
+        size_formatted: "79.8 MB",
+        sha256: "9c73c52f08ba15fcf40a6b75f933e350623756aacf4c4d5cdf3c1f35bd4035ea",
+        download_url: "https://connecto.fun/downloads/lumina-studio-v2.13.0.apk",
+        rollback_url: "https://connecto.fun/downloads/lumina-studio-v2.12.0.apk",
         icon_url: "https://connecto.fun/static/lumina_studio_logo.png?v=1.0.0",
         accent_color: "#22D3EE",
         changelog: [
+          "v2.13.0 Slim APK (79.8 MB) + On-Demand Models + Per-Install Pairing: Moved 233.9 MB of ONNX models out of the APK to on-demand download with SHA-256 & HTTP Range resume, replaced static token with per-install HMAC pairing, improved reflection recall & car-glass contrast preservation, and smoothed sky continuation.",
           "v2.12.0 Reflection Analyzer & Removal Rebuild + Magic Fix Fixes: Open-vocabulary reflection analyzer (CLIPSeg + MobileSAM + per-type verification for water, wet floor, mirror, car glass, glass window, screen, shiny metal, glare, eyeglasses), Mirror clarity slider (default 70%) + per-candidate strength slider + type/reason labels, sky gradient continuation for large holes, shadow harmonization ring guard, and honest Magic Fix step reporting.",
           "v2.11.0 Magic Fix, Light Reflections, Beautify & 1-Shot Box Server: Added 5-tool editor (Person, Object, Shadow, Light Reflections, Enhance, Beautify, Auto Magic Fix), 1-shot Box Server person/object removal, Soften dappled light mode, Light-reflection-only scanner (eyeglasses protected), and Before/After split alignment fix.",
           "v2.10.0 Darkroom Studio UI Redesign: 2x2 Bento tool grid, specular darkroom hero stage, spring-animated editor dock, and direct Shadow & Glass entry.",
