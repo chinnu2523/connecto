@@ -650,7 +650,10 @@ Sitemap: https://connecto.fun/sitemap.xml
       if (cleanPath === "/downloads/lumina-studio-v2.14.0.apk") {
         return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.14.0/app-release.apk", 302);
       }
-      return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.15.0/app-release.apk", 302);
+      if (cleanPath === "/downloads/lumina-studio-v2.15.0.apk") {
+        return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.15.0/app-release.apk", 302);
+      }
+      return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.16.0/app-release.apk", 302);
     }
 
     // 3a-8. Cloudflare Edge Gateway for ShieldDNS APK
@@ -801,6 +804,16 @@ Sitemap: https://connecto.fun/sitemap.xml
         console.error("OmniReader download fetch error:", err);
       }
       return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/v5.9.3/omni-reader.apk", 302);
+    }
+
+    // 3a-5b. Cloudflare Edge Gateway for Ultron AI APK
+    if (
+      cleanPath === "/download/ultron-ai" ||
+      cleanPath === "/downloads/ultron-ai.apk" ||
+      cleanPath === "/ultron-ai.apk" ||
+      (cleanPath.includes("ultron") && cleanPath.endsWith(".apk"))
+    ) {
+      return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/ultron-ai-v1.0.0/ultron-ai.apk", 302);
     }
 
     // 3a-6. Cloudflare Edge Gateway for PSP Generator APK
@@ -3104,16 +3117,17 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
         tagline: "Remove background people, enhance HD quality & extend pictures on-device",
         description: "Pro-grade on-device AI photo editor and enhancer. Paint or auto-detect distracting people in the background to erase them cleanly, upscale photos 2x with HDR tone recovery, edge-preserving denoise & clarity, and extend picture borders seamlessly to 16:9, 1:1, 4:5, or 9:16 with edge-aware outpainting.",
         category: "Photography",
-        version_name: "2.15.0",
-        version_code: 25,
+        version_name: "2.16.0",
+        version_code: 26,
         size_bytes: 83662126,
         size_formatted: "79.8 MB",
-        sha256: "f5ef9f27696be7e16db1463546efab854dd940cf8d1a6bbaabb8f05419d95755",
-        download_url: "https://connecto.fun/downloads/lumina-studio-v2.15.0.apk",
-        rollback_url: "https://connecto.fun/downloads/lumina-studio-v2.14.0.apk",
+        sha256: "141acea2ca7057ba228854a7a3abb42c5b8602c6da7722a88d1c2eb3a26f8146",
+        download_url: "https://connecto.fun/downloads/lumina-studio-v2.16.0.apk",
+        rollback_url: "https://connecto.fun/downloads/lumina-studio-v2.15.0.apk",
         icon_url: "https://connecto.fun/static/lumina_studio_logo.png?v=1.0.0",
         accent_color: "#22D3EE",
         changelog: [
+          "v2.16.0 Auto-Shadow Relight Fix, Curb Extrusion & Deblur (AI): Fixed auto-mode shadow relighting (suggest_only=False when remove_only_tapped=False), added horizontal curb extrusion + flat-block/silhouette detectors, and added optional Deblur (AI) neural motion-deblur pass.",
           "v2.15.0 Fast/Quality Mode, Full-Res Export & Shadow/Reflection Fixes: Added Fast (default, ~14s) and Quality modes, Full-res export (/image/{id}/export?full_res=true, outside_max_diff=0 at 16 MP), fixed beach shadow overshoot & pavement/wall-corner under-correction, and restored water reflection recall with <=1/8 negative FPs.",
           "v2.14.0 Server-First Thin Client + Smart Transfer: Photo uploaded once per session (/image/upload, SHA-256 deduplicated) with /detect, /shadow/detect, /reflection/scan, /jobs/submit, live step progress & ETA, StrictMode zero-ANR guard, explicit on-device fallback prompt when offline, and /status dashboard.",
           "v2.13.0 Slim APK (79.8 MB) + On-Demand Models + Per-Install Pairing: Moved 233.9 MB of ONNX models out of the APK to on-demand download with SHA-256 & HTTP Range resume, replaced static token with per-install HMAC pairing, improved reflection recall & car-glass contrast preservation, and smoothed sky continuation.",
@@ -3136,6 +3150,33 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
           { url: "https://connecto.fun/static/img/previews/luminastudio_4.png?v=1.0.0", caption: "Extend Canvas & Outpaint", tag: "EXTEND" }
         ],
         updated_at: "2026-12-03T15:55:00Z"
+      },
+      {
+        id: "ultronai",
+        package_name: "com.ultron.assistant",
+        name: "Ultron AI",
+        badge: "Hands-Free Voice Assistant",
+        tagline: "Voice-controlled Android 15 assistant backed by self-hosted Llama on Tailscale",
+        description: "Direct, hands-free voice assistant for Android 15. Operates calls, SMS, WhatsApp (auto-send), reminders, alarms, apps, YouTube, Spotify/YouTube Music, system toggles (Wi-Fi, Bluetooth, flashlight, volume, brightness), notifications, and general Q&A in English, Telugu, and Tenglish — powered by your own Linux server over Tailscale.",
+        category: "Productivity",
+        version_name: "1.0.0",
+        version_code: 1,
+        size_bytes: 2714699,
+        size_formatted: "2.6 MB",
+        sha256: "eba857bf4783cfacd5d00a84032b325c8c354db45aa7ae02b9c8cb23b655d404",
+        download_url: "https://connecto.fun/downloads/ultron-ai.apk",
+        icon_url: "https://connecto.fun/static/ultron_ai_logo.png?v=1.0.0",
+        accent_color: "#00E5FF",
+        changelog: [
+          "Initial Release v1.0.0: Hands-free 'Ultron' wake word & push-to-talk, English/Telugu/Tenglish support, multi-step actions, preference memory ('remember that'), Accessibility WhatsApp auto-send, NotificationListener, and Tailscale HTTPS integration."
+        ],
+        is_essential: false,
+        screenshots: [
+          { url: "https://connecto.fun/static/img/previews/ultron_1.png?v=1.0.0", caption: "Hands-Free Ultron Voice Orb", tag: "VOICE" },
+          { url: "https://connecto.fun/static/img/previews/ultron_2.png?v=1.0.0", caption: "Multi-Step Phone Actions", tag: "ACTIONS" },
+          { url: "https://connecto.fun/static/img/previews/ultron_3.png?v=1.0.0", caption: "Tailscale Server & Memory", tag: "SETTINGS" }
+        ],
+        updated_at: "2026-12-06T19:43:00Z"
       }
     ];
 
