@@ -3105,7 +3105,7 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
         version_code: 24,
         size_bytes: 83662126,
         size_formatted: "79.8 MB",
-        sha256: "4b752373622f8450d088db4e6b6a9f632f00b12db2b32712422ff7aebc4923d7",
+        sha256: "2493c8116a820fae547d37f00d8a2b6246a6da0adbc6b5a287ae66efbbc88565",
         download_url: "https://connecto.fun/downloads/lumina-studio-v2.14.0.apk",
         rollback_url: "https://connecto.fun/downloads/lumina-studio-v2.13.0.apk",
         icon_url: "https://connecto.fun/static/lumina_studio_logo.png?v=1.0.0",
