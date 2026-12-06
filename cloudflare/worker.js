@@ -632,7 +632,7 @@ Sitemap: https://connecto.fun/sitemap.xml
       return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/v5.9.4/prism-launcher.apk", 302);
     }
 
-    // 3a-7b. Cloudflare Edge Gateway for Lumina Studio APK
+    // 3a-7b. Cloudflare Edge Gateway for Lumina Studio APK (Direct 302 to GitHub CDN for full Range resume & zero Worker memory/timeout truncation)
     if (
       cleanPath === "/download/lumina-studio" ||
       cleanPath === "/download/luminastudio" ||
@@ -641,71 +641,8 @@ Sitemap: https://connecto.fun/sitemap.xml
       cleanPath === "/lumina-studio.apk" ||
       cleanPath.includes("lumina-studio") && cleanPath.endsWith(".apk")
     ) {
-      try {
-        if (cleanPath === "/downloads/lumina-studio-v2.12.0.apk") {
-          return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.12.0/app-release.apk", 302);
-        }
-        const canonicalLuminaUrls = [
-          "https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.13.0/app-release.apk"
-        ];
-        const cache = caches.default;
-        const cacheKey = new Request("https://connecto.fun/downloads/lumina-studio-v2.13.0-b23.apk", { method: "GET" });
-        let cachedResp = await cache.match(cacheKey);
-        if (cachedResp) {
-          const res = new Response(cachedResp.body, cachedResp);
-          res.headers.set("CF-Cache-Status", "HIT");
-          res.headers.set("X-Connecto-CDN", "Cloudflare-Edge-Global-Cache");
-          res.headers.set("X-Connecto-Package", "com.luminastudio.app");
-          res.headers.set("X-Connecto-App", "Lumina Studio");
-          res.headers.set("X-Connecto-Version", "v2.13.0");
-          res.headers.set("X-Connecto-Build", "23");
-          return res;
-        }
-
-        for (const targetUrl of canonicalLuminaUrls) {
-          try {
-            let currentFetchUrl = targetUrl;
-            let upstreamResp = null;
-            for (let redirectCount = 0; redirectCount < 5; redirectCount++) {
-              const resp = await fetch(currentFetchUrl, {
-                redirect: "manual",
-                headers: { "User-Agent": "Connecto-Cloud-Worker/1.5.5" }
-              });
-              if (resp.status >= 300 && resp.status < 400) {
-                const loc = resp.headers.get("Location");
-                if (!loc) break;
-                currentFetchUrl = loc.startsWith("http") ? loc : new URL(loc, currentFetchUrl).toString();
-                continue;
-              }
-              upstreamResp = resp;
-              break;
-            }
-
-            if (upstreamResp && upstreamResp.ok) {
-              const downloadHeaders = new Headers();
-              downloadHeaders.set("Content-Type", "application/vnd.android.package-archive");
-              downloadHeaders.set("Content-Disposition", 'attachment; filename="lumina-studio.apk"');
-              const cl = upstreamResp.headers.get("content-length");
-              if (cl) downloadHeaders.set("Content-Length", cl);
-              downloadHeaders.set("Cache-Control", "public, max-age=604800, s-maxage=604800, immutable");
-              downloadHeaders.set("Access-Control-Allow-Origin", "*");
-              downloadHeaders.set("X-Connecto-Package", "com.luminastudio.app");
-              downloadHeaders.set("X-Connecto-App", "Lumina Studio");
-              downloadHeaders.set("X-Connecto-Version", "v2.8.1");
-              downloadHeaders.set("X-Connecto-Build", "18");
-              downloadHeaders.set("X-Connecto-CDN", "Cloudflare-Edge-Accelerated");
-
-              const responseToReturn = new Response(upstreamResp.body, {
-                status: 200,
-                headers: downloadHeaders
-              });
-              ctx.waitUntil(cache.put(cacheKey, responseToReturn.clone()));
-              return responseToReturn;
-            }
-          } catch (_) {}
-        }
-      } catch (err) {
-        console.error("Lumina Studio download fetch error:", err);
+      if (cleanPath === "/downloads/lumina-studio-v2.12.0.apk") {
+        return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.12.0/app-release.apk", 302);
       }
       return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.13.0/app-release.apk", 302);
     }
