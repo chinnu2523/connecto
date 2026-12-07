@@ -567,11 +567,11 @@ Sitemap: https://connecto.fun/sitemap.xml
     ) {
       try {
         const canonicalPrismUrls = [
-          "https://7a4d2328.connecto-web.pages.dev/downloads/prism-launcher-v2.12.0.apk",
-          "https://connecto-web.pages.dev/downloads/prism-launcher-v2.12.0.apk"
+          "https://0ea3f31e.connecto-web.pages.dev/downloads/prism-launcher-v2.16.0.apk",
+          "https://connecto-web.pages.dev/downloads/prism-launcher-v2.16.0.apk"
         ];
         const cache = caches.default;
-        const cacheKey = new Request("https://connecto.fun/downloads/prism-launcher-v2.12.0-b25-pages.apk", { method: "GET" });
+        const cacheKey = new Request("https://connecto.fun/downloads/prism-launcher-v2.16.0-b29-pages.apk", { method: "GET" });
         let cachedResp = await cache.match(cacheKey);
         if (cachedResp) {
           const res = new Response(cachedResp.body, cachedResp);
@@ -579,8 +579,8 @@ Sitemap: https://connecto.fun/sitemap.xml
           res.headers.set("X-Connecto-CDN", "Cloudflare-Edge-Global-Cache");
           res.headers.set("X-Connecto-Package", "com.prismlauncher.app");
           res.headers.set("X-Connecto-App", "Prism Launcher");
-          res.headers.set("X-Connecto-Version", "v2.12.0");
-          res.headers.set("X-Connecto-Build", "25");
+          res.headers.set("X-Connecto-Version", "v2.16.0");
+          res.headers.set("X-Connecto-Build", "29");
           return res;
         }
 
@@ -613,8 +613,8 @@ Sitemap: https://connecto.fun/sitemap.xml
               downloadHeaders.set("Access-Control-Allow-Origin", "*");
               downloadHeaders.set("X-Connecto-Package", "com.prismlauncher.app");
               downloadHeaders.set("X-Connecto-App", "Prism Launcher");
-              downloadHeaders.set("X-Connecto-Version", "v2.12.0");
-              downloadHeaders.set("X-Connecto-Build", "25");
+              downloadHeaders.set("X-Connecto-Version", "v2.16.0");
+              downloadHeaders.set("X-Connecto-Build", "29");
               downloadHeaders.set("X-Connecto-CDN", "Cloudflare-Edge-Accelerated");
 
               const responseToReturn = new Response(upstreamResp.body, {
@@ -653,7 +653,10 @@ Sitemap: https://connecto.fun/sitemap.xml
       if (cleanPath === "/downloads/lumina-studio-v2.15.0.apk") {
         return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.15.0/app-release.apk", 302);
       }
-      return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.16.0/app-release.apk", 302);
+      if (cleanPath === "/downloads/lumina-studio-v2.16.0.apk") {
+        return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.16.0/app-release.apk", 302);
+      }
+      return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.17.0/lumina-studio-v2.17.0-b27.apk", 302);
     }
 
     // 3a-8. Cloudflare Edge Gateway for ShieldDNS APK
@@ -813,7 +816,7 @@ Sitemap: https://connecto.fun/sitemap.xml
       cleanPath === "/ultron-ai.apk" ||
       (cleanPath.includes("ultron") && cleanPath.endsWith(".apk"))
     ) {
-      return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/ultron-ai-v1.0.0/ultron-ai.apk", 302);
+      return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/ultron-ai-v1.4.0/ultron-ai.apk", 302);
     }
 
     // 3a-6. Cloudflare Edge Gateway for PSP Generator APK
@@ -3066,15 +3069,19 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
         tagline: "Customizable Android launcher with Samsung One UI, Xiaomi HyperOS & Redmi MIUI transitions",
         description: "Transform your Android home screen, app drawer, and lockscreen with 1-tap OEM presets (Samsung One UI, Xiaomi HyperOS, Redmi MIUI, Pixel Material) and granular customization. Includes 7 live home page transitions (Smooth Slide, Cube 3D, Depth Zoom, Stack Cards, Accordion, 3D Flip, Curved Wheel), 5 app launch animations, 4 lockscreen unlock transitions, 4 clock styles, 5 icon shapes, glassmorphism dock, and animation speed control.",
         category: "Personalization",
-        version_name: "2.12.0",
-        version_code: 25,
+        version_name: "2.16.0",
+        version_code: 29,
         size_bytes: 2313067,
         size_formatted: "2.2 MB",
-        sha256: "c03c7a3516c129597abda84db260265fca1463a35147bd0319cebb812620aff1",
-        download_url: "https://connecto.fun/downloads/prism-launcher-v2.12.0.apk",
+        sha256: "2f36efe2f61bcc17c78dd1d1ec3d2c86f36bb84cfeafa236dc79472eb01824f7",
+        download_url: "https://connecto.fun/downloads/prism-launcher-v2.16.0.apk",
         icon_url: "https://connecto.fun/static/prism_launcher_logo.png?v=1.0.1",
         accent_color: "#60A5FA",
         changelog: [
+          "v2.16.0 Unslop UI Polish Across Homebar, Settings, Notification Bar & Lockscreen: Unified neutral graphite surfaces, 1dp hairline 8% white borders, strict 4dp spacing/radius grid, and removed glowing/milky edges across HomeScreen dock & edit bar, NotificationCenterOverlay, LockscreenInlineEditorBar, and Good Lock settings.",
+          "v2.15.0 Home Screen App Labels Visibility Fix: Replaced fixed-height row compression in DrawerlessGridPage with BoxWithConstraints adaptive icon sizing so all app names remain crisp and unclipped across every grid density.",
+          "v2.14.0 Single Status & Notification Bar Fix: Fixed overlapping status/notification bars by hiding PrismSystemOverlayService's accessibility status bar whenever Prism Launcher is in the foreground and re-hiding the system status bar on MainActivity resume/focus.",
+          "v2.13.0 Samsung Good Lock Suite & Single-Prompt Lockscreen Fix: Redesigned customization into a Good Lock modular hub (Home Up, LockStar, QuickStar, Task Changer) with unslopped neutral surfaces, added live QuickStar toggles (brightness slider, shade clock, control labels), and removed duplicate Lockscreen triggers from PrismSystemOverlayService and LockscreenMonitorService.",
           "v2.12.0 Real System Control Toggles & Single-Prompt Lockscreen Fix: Wired Bluetooth, Wi-Fi, Torch, DND, Auto-Rotate, Location, Battery Saver & Airplane tiles to real Android system state and persisted toggle states across shade close/reopen; eliminated 3x Lockscreen password prompts by dismissing locked keyguard in a single prompt and removing duplicate MainActivity lockscreen stacking.",
           "v2.11.0 Remove Shadows & Reflections Mode: Added a Remove Shadows & Reflections toggle in Home Screen Studio to flatten icon drop shadows and glass sheen/highlight borders across the Home Screen and Dock.",
           "v2.10.0 Notification Click-to-Open, Real Brightness, Drag-to-Reorder & Real-Time Recents: Tapping notifications opens the app directly, brightness slider adjusts live window & system brightness, optimized Control Center edge-drag resizing with size badges, fixed Lockscreen double password prompt, added HomeScreen drag-to-reorder, cleaned up Home Screen Studio, and wired real-time Recents tracking.",
@@ -3117,16 +3124,17 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
         tagline: "Remove background people, enhance HD quality & extend pictures on-device",
         description: "Pro-grade on-device AI photo editor and enhancer. Paint or auto-detect distracting people in the background to erase them cleanly, upscale photos 2x with HDR tone recovery, edge-preserving denoise & clarity, and extend picture borders seamlessly to 16:9, 1:1, 4:5, or 9:16 with edge-aware outpainting.",
         category: "Photography",
-        version_name: "2.16.0",
-        version_code: 26,
-        size_bytes: 83662126,
+        version_name: "2.17.0",
+        version_code: 27,
+        size_bytes: 83678510,
         size_formatted: "79.8 MB",
-        sha256: "141acea2ca7057ba228854a7a3abb42c5b8602c6da7722a88d1c2eb3a26f8146",
-        download_url: "https://connecto.fun/downloads/lumina-studio-v2.16.0.apk",
-        rollback_url: "https://connecto.fun/downloads/lumina-studio-v2.15.0.apk",
+        sha256: "cbb2f3bd474ac932db896b5fc1d46819fbf6619949b0345ccac38cb97de1b517",
+        download_url: "https://connecto.fun/downloads/lumina-studio-v2.17.0.apk",
+        rollback_url: "https://connecto.fun/downloads/lumina-studio-v2.16.0.apk",
         icon_url: "https://connecto.fun/static/lumina_studio_logo.png?v=1.0.0",
         accent_color: "#22D3EE",
         changelog: [
+          "v2.17.0 Deblur (AI) UI Toggle & Slider, Beautify Presets & Effect Gates, Region-by-Region Curb Fill: Wired Deblur (AI) toggle + strength slider in Enhance tab, added Natural/Enhanced/Strong Beautify presets with measurable blemish/shine/under-eye gates, reduced reflection negative false alarms, and fixed pavement person-removal curb/tan block.",
           "v2.16.0 Auto-Shadow Relight Fix, Curb Extrusion & Deblur (AI): Fixed auto-mode shadow relighting (suggest_only=False when remove_only_tapped=False), added horizontal curb extrusion + flat-block/silhouette detectors, and added optional Deblur (AI) neural motion-deblur pass.",
           "v2.15.0 Fast/Quality Mode, Full-Res Export & Shadow/Reflection Fixes: Added Fast (default, ~14s) and Quality modes, Full-res export (/image/{id}/export?full_res=true, outside_max_diff=0 at 16 MP), fixed beach shadow overshoot & pavement/wall-corner under-correction, and restored water reflection recall with <=1/8 negative FPs.",
           "v2.14.0 Server-First Thin Client + Smart Transfer: Photo uploaded once per session (/image/upload, SHA-256 deduplicated) with /detect, /shadow/detect, /reflection/scan, /jobs/submit, live step progress & ETA, StrictMode zero-ANR guard, explicit on-device fallback prompt when offline, and /status dashboard.",
@@ -3159,16 +3167,16 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
         tagline: "Voice-controlled Android 15 assistant backed by self-hosted Llama on Tailscale",
         description: "Direct, hands-free voice assistant for Android 15. Operates calls, SMS, WhatsApp (auto-send), reminders, alarms, apps, YouTube, Spotify/YouTube Music, system toggles (Wi-Fi, Bluetooth, flashlight, volume, brightness), notifications, and general Q&A in English, Telugu, and Tenglish — powered by your own Linux server over Tailscale.",
         category: "Productivity",
-        version_name: "1.0.0",
-        version_code: 1,
-        size_bytes: 2714699,
+        version_name: "1.4.0",
+        version_code: 5,
+        size_bytes: 2764023,
         size_formatted: "2.6 MB",
-        sha256: "eba857bf4783cfacd5d00a84032b325c8c354db45aa7ae02b9c8cb23b655d404",
+        sha256: "0a982d06b00a4d72f78eb1d3cf6615a45da0f415a6764a8db0cf668b3cac08bc",
         download_url: "https://connecto.fun/downloads/ultron-ai.apk",
         icon_url: "https://connecto.fun/static/ultron_ai_logo.png?v=1.0.0",
         accent_color: "#00E5FF",
         changelog: [
-          "Initial Release v1.0.0: Hands-free 'Ultron' wake word & push-to-talk, English/Telugu/Tenglish support, multi-step actions, preference memory ('remember that'), Accessibility WhatsApp auto-send, NotificationListener, and Tailscale HTTPS integration."
+          "v1.4.0 Screen Analysis: Added on-demand Accessibility screen text capture (active_app + screen_text) and analyze_screen action so Ultron can read, summarize, and solve questions shown on your screen."
         ],
         is_essential: false,
         screenshots: [
