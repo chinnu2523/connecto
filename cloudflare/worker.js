@@ -656,7 +656,10 @@ Sitemap: https://connecto.fun/sitemap.xml
       if (cleanPath === "/downloads/lumina-studio-v2.16.0.apk") {
         return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.16.0/app-release.apk", 302);
       }
-      return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.17.0/lumina-studio-v2.17.0-b27.apk", 302);
+      if (cleanPath === "/downloads/lumina-studio-v2.17.0.apk") {
+        return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.17.0/lumina-studio-v2.17.0-b27.apk", 302);
+      }
+      return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/lumina-studio-v2.18.0/lumina-studio-v2.18.0-b28.apk", 302);
     }
 
     // 3a-8. Cloudflare Edge Gateway for ShieldDNS APK
@@ -3124,16 +3127,17 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
         tagline: "Remove background people, enhance HD quality & extend pictures on-device",
         description: "Pro-grade on-device AI photo editor and enhancer. Paint or auto-detect distracting people in the background to erase them cleanly, upscale photos 2x with HDR tone recovery, edge-preserving denoise & clarity, and extend picture borders seamlessly to 16:9, 1:1, 4:5, or 9:16 with edge-aware outpainting.",
         category: "Photography",
-        version_name: "2.17.0",
-        version_code: 27,
+        version_name: "2.18.0",
+        version_code: 28,
         size_bytes: 83678510,
         size_formatted: "79.8 MB",
-        sha256: "cbb2f3bd474ac932db896b5fc1d46819fbf6619949b0345ccac38cb97de1b517",
-        download_url: "https://connecto.fun/downloads/lumina-studio-v2.17.0.apk",
-        rollback_url: "https://connecto.fun/downloads/lumina-studio-v2.16.0.apk",
+        sha256: "e88ea48e0607e28ac7748f69c9b3fd99ce82b5eba9cc3fb8faf38e1413e4b9d5",
+        download_url: "https://connecto.fun/downloads/lumina-studio-v2.18.0.apk",
+        rollback_url: "https://connecto.fun/downloads/lumina-studio-v2.17.0.apk",
         icon_url: "https://connecto.fun/static/lumina_studio_logo.png?v=1.0.0",
         accent_color: "#22D3EE",
         changelog: [
+          "v2.18.0 Beautify Presets, Diagnostics Screen & Export, Curb/Shadow Polish: Added Natural/Enhanced (default)/Strong Beautify preset chips, Server Diagnostics dialog (latency, engine, step timings, upload size + Export report), curb delta_E < 5.0 matching, and whole-mask shadow noise clamping.",
           "v2.17.0 Deblur (AI) UI Toggle & Slider, Beautify Presets & Effect Gates, Region-by-Region Curb Fill: Wired Deblur (AI) toggle + strength slider in Enhance tab, added Natural/Enhanced/Strong Beautify presets with measurable blemish/shine/under-eye gates, reduced reflection negative false alarms, and fixed pavement person-removal curb/tan block.",
           "v2.16.0 Auto-Shadow Relight Fix, Curb Extrusion & Deblur (AI): Fixed auto-mode shadow relighting (suggest_only=False when remove_only_tapped=False), added horizontal curb extrusion + flat-block/silhouette detectors, and added optional Deblur (AI) neural motion-deblur pass.",
           "v2.15.0 Fast/Quality Mode, Full-Res Export & Shadow/Reflection Fixes: Added Fast (default, ~14s) and Quality modes, Full-res export (/image/{id}/export?full_res=true, outside_max_diff=0 at 16 MP), fixed beach shadow overshoot & pavement/wall-corner under-correction, and restored water reflection recall with <=1/8 negative FPs.",

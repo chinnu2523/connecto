@@ -1,0 +1,21 @@
+{
+  "package": "com.luminastudio.app",
+  "releases": [
+    {
+      "version_code": 27,
+      "version_name": "2.17.0",
+      "file": "lumina-studio-v2.17.0-b27.apk",
+      "size_bytes": 83678510,
+      "sha256": "cbb2f3bd474ac932db896b5fc1d46819fbf6619949b0345ccac38cb97de1b517",
+      "github_tag": "lumina-studio-v2.17.0"
+    },
+    {
+      "version_code": 28,
+      "version_name": "2.18.0",
+      "file": "lumina-studio-v2.18.0-b28.apk",
+      "size_bytes": 83678510,
+      "sha256": "e88ea48e0607e28ac7748f69c9b3fd99ce82b5eba9cc3fb8faf38e1413e4b9d5",
+      "github_tag": "lumina-studio-v2.18.0"
+    }
+  ]
+}
