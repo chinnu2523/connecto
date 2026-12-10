@@ -428,18 +428,18 @@ Sitemap: https://connecto.fun/sitemap.xml
     ) {
       try {
         const canonicalApkUrls = [
-          "https://github.com/chinnu2523/connecto/releases/download/our-store-v2.3.3/our-store.apk",
+          "https://github.com/chinnu2523/connecto/releases/download/our-store-v2.3.4/our-store.apk",
           "https://github.com/chinnu2523/connecto/releases/latest/download/our-store.apk"
         ];
         const cache = caches.default;
-        const cacheKey = new Request("https://connecto.fun/downloads/our-store-v2.3.3-b82-prod.apk", { method: "GET" });
+        const cacheKey = new Request("https://connecto.fun/downloads/our-store-v2.3.4-b83-prod.apk", { method: "GET" });
         let cachedResp = await cache.match(cacheKey);
         if (cachedResp) {
           const res = new Response(cachedResp.body, cachedResp);
           res.headers.set("CF-Cache-Status", "HIT");
           res.headers.set("X-Connecto-CDN", "Cloudflare-Edge-Global-Cache");
-          res.headers.set("X-Connecto-Store-Version", "v2.3.3");
-          res.headers.set("X-Connecto-Store-Build", "82");
+          res.headers.set("X-Connecto-Store-Version", "v2.3.4");
+          res.headers.set("X-Connecto-Store-Build", "83");
           return res;
         }
 
@@ -477,8 +477,8 @@ Sitemap: https://connecto.fun/sitemap.xml
               downloadHeaders.set("Access-Control-Allow-Origin", "*");
               downloadHeaders.set("X-Connecto-Package", "com.connecto.store");
               downloadHeaders.set("X-Connecto-App", "Our Store");
-              downloadHeaders.set("X-Connecto-Store-Version", "v2.3.3");
-              downloadHeaders.set("X-Connecto-Store-Build", "82");
+              downloadHeaders.set("X-Connecto-Store-Version", "v2.3.4");
+              downloadHeaders.set("X-Connecto-Store-Build", "83");
               downloadHeaders.set("X-Connecto-CDN", "Cloudflare-Edge-Accelerated");
 
               const responseToReturn = new Response(upstreamResp.body, {
@@ -819,7 +819,31 @@ Sitemap: https://connecto.fun/sitemap.xml
       cleanPath === "/ultron-ai.apk" ||
       (cleanPath.includes("ultron") && cleanPath.endsWith(".apk"))
     ) {
-      return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/ultron-ai-v1.4.0/ultron-ai.apk", 302);
+      return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/ultron-ai-v1.5.0/ultron-ai-v1.5.0.apk", 302);
+    }
+
+    // 3a-5c. Cloudflare Edge Gateway for HD Messenger APK
+    if (
+      cleanPath === "/download/hd-messenger" ||
+      cleanPath === "/download/hdmessenger" ||
+      cleanPath === "/downloads/hd-messenger.apk" ||
+      cleanPath === "/downloads/hdmessenger.apk" ||
+      cleanPath === "/hd-messenger.apk" ||
+      (cleanPath.includes("hd-messenger") && cleanPath.endsWith(".apk"))
+    ) {
+      return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/hd-messenger-v1.0.0/hd-messenger.apk", 302);
+    }
+
+    // 3a-5d. Cloudflare Edge Gateway for HD Dialer APK
+    if (
+      cleanPath === "/download/hd-dialer" ||
+      cleanPath === "/download/hddialer" ||
+      cleanPath === "/downloads/hd-dialer.apk" ||
+      cleanPath === "/downloads/hddialer.apk" ||
+      cleanPath === "/hd-dialer.apk" ||
+      (cleanPath.includes("hd-dialer") && cleanPath.endsWith(".apk"))
+    ) {
+      return Response.redirect("https://github.com/chinnu2523/connecto/releases/download/hd-dialer-v1.0.1/hd-dialer.apk?v=2", 302);
     }
 
     // 3a-6. Cloudflare Edge Gateway for PSP Generator APK
@@ -2647,15 +2671,16 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
         tagline: "Autonomous package installer, background updater & security vault",
         description: "Official app ecosystem client for Android. Features native 1-tap package installation via Android PackageInstaller session IPC, background app auto-updating, cryptographic SHA-256 validation, and pure OLED classic black UI.",
         category: "Services",
-        version_name: "2.3.3",
-        version_code: 82,
-        size_bytes: 22914322,
-        size_formatted: "21.9 MB",
-        sha256: "7528c5b920b446a5f32443f641d245dece699fb19f130d3c4affd43c14d60ae3",
+        version_name: "2.3.4",
+        version_code: 83,
+        size_bytes: 24448311,
+        size_formatted: "23.3 MB",
+        sha256: "df1b0959b2a4fc33e0c15eb8b4330f18ce41fbe44ae8829b56d0d6dbc8d83aee",
         download_url: "https://connecto.fun/downloads/our-store.apk",
         icon_url: "https://connecto.fun/static/favicon.svg",
         accent_color: "#2563EB",
         changelog: [
+          "Added Ultron AI, HD Messenger & HD Dialer custom icons and 9 preview screenshots, plus real-time remote icon_url and screenshots loading/caching from /api/v1/store/apps (v2.3.4).",
           "Fixed In-Store Uninstall Button (v2.3.3): Added android.permission.REQUEST_DELETE_PACKAGES to AndroidManifest.xml and replaced deprecated ACTION_UNINSTALL_PACKAGE with ACTION_DELETE (+ PackageInstaller.uninstall & App Info fallbacks) so uninstall dialogs open reliably on Android 9-16+.",
           "Added Lumina Studio (com.luminastudio.app) with custom Lumina aperture logo, all 5 original studio/eraser/remove-bg/HD/outpaint preview screenshots, and Android 11+ package visibility (v2.3.2).",
           "Added Prism Launcher (v1.0.0) to Our Store with bespoke 3D prism app icon, 3 original in-app preview screenshots (Home, Customization Studio, Lockscreen Studio), and Android 11+ package visibility.",
@@ -3171,16 +3196,17 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
         tagline: "Voice-controlled Android 15 assistant backed by self-hosted Llama on Tailscale",
         description: "Direct, hands-free voice assistant for Android 15. Operates calls, SMS, WhatsApp (auto-send), reminders, alarms, apps, YouTube, Spotify/YouTube Music, system toggles (Wi-Fi, Bluetooth, flashlight, volume, brightness), notifications, and general Q&A in English, Telugu, and Tenglish — powered by your own Linux server over Tailscale.",
         category: "Productivity",
-        version_name: "1.4.0",
-        version_code: 5,
-        size_bytes: 2764023,
+        version_name: "1.5.0",
+        version_code: 6,
+        size_bytes: 2764043,
         size_formatted: "2.6 MB",
-        sha256: "0a982d06b00a4d72f78eb1d3cf6615a45da0f415a6764a8db0cf668b3cac08bc",
+        sha256: "50245e09f393f33137f37791f563332d45eadea7c695eec85eabfb8f8b2547fb",
         download_url: "https://connecto.fun/downloads/ultron-ai.apk",
         icon_url: "https://connecto.fun/static/ultron_ai_logo.png?v=1.0.0",
         accent_color: "#00E5FF",
         changelog: [
-          "v1.4.0 Screen Analysis: Added on-demand Accessibility screen text capture (active_app + screen_text) and analyze_screen action so Ultron can read, summarize, and solve questions shown on your screen."
+          "v1.5.0 Auto LAN + Tailscale Connection: Automatically falls back to local Wi-Fi LAN (192.168.10.125:8443) when Tailscale is not active on the phone, with LAN auto-pairing.",
+          "v1.4.0 Screen Analysis: Added on-demand Accessibility screen text capture (active_app + screen_text) and analyze_screen action."
         ],
         is_essential: false,
         screenshots: [
@@ -3189,6 +3215,66 @@ async function handleCloudApiRequestInternal(request, url, env, ctx) {
           { url: "https://connecto.fun/static/img/previews/ultron_3.png?v=1.0.0", caption: "Tailscale Server & Memory", tag: "SETTINGS" }
         ],
         updated_at: "2026-12-06T19:43:00Z"
+      },
+      {
+        id: "hdmessenger",
+        package_name: "com.hdmessenger.app",
+        name: "HD Messenger",
+        badge: "High-Definition SMS & RCS",
+        tagline: "Crisp high-definition SMS/MMS & RCS messaging with smart OTP vault and reactions",
+        description: "Modern high-definition messaging client for Android built with Jetpack Compose. Supports default SMS role (ROLE_SMS), multipart carrier SMS sending and receiving, real-time OTP verification code extraction with 1-tap copy and dedicated OTP Vault, emoji message reactions, lossless HD attachment previews, pinned/muted threads, and dark obsidian Material 3 styling.",
+        category: "Communication",
+        version_name: "1.0.0",
+        version_code: 1,
+        size_bytes: 1192085,
+        size_formatted: "1.1 MB",
+        sha256: "04385b5611caa5f32329d88e1c2aa17714cb11d1c664dffa5e0bf89453e802df",
+        download_url: "https://connecto.fun/downloads/hd-messenger.apk",
+        icon_url: "https://connecto.fun/static/hd_messenger_logo.png?v=1.0.0",
+        accent_color: "#3A86FF",
+        changelog: [
+          "Initial Release v1.0.0: High-definition Jetpack Compose messaging UI with dark obsidian & electric blue theme.",
+          "Full Default SMS App Support: ROLE_SMS integration, SMS_DELIVER / WAP_PUSH_DELIVER receivers, and Respond-Via-Message quick reply service.",
+          "Smart OTP Vault: Automatic 4-8 digit verification code detection with 1-tap copy pills in threads and a dedicated Vault tab.",
+          "Rich Messaging Controls: Emoji reactions, HD attachment previews, GSM/Unicode SMS segment counter, and pinned/muted chat management."
+        ],
+        is_essential: false,
+        screenshots: [
+          { url: "https://connecto.fun/static/img/previews/hdmessenger_1.png?v=1.0.0", caption: "HD Conversations & RCS Inbox", tag: "MESSAGES" },
+          { url: "https://connecto.fun/static/img/previews/hdmessenger_2.png?v=1.0.0", caption: "Smart OTP Vault & 1-Tap Copy", tag: "OTP VAULT" },
+          { url: "https://connecto.fun/static/img/previews/hdmessenger_3.png?v=1.0.0", caption: "Lossless RCS Threads & Reactions", tag: "CHAT" }
+        ],
+        updated_at: "2026-12-10T06:35:00Z"
+      },
+      {
+        id: "hddialer",
+        package_name: "com.hddialer.app",
+        name: "HD Dialer",
+        badge: "High-Definition T9 & VoIP",
+        tagline: "High-definition T9 smart dialer, call log, speed dial, caller ID, and SIP/VoIP HD calling",
+        description: "Modern high-definition phone dialer for Android built with Jetpack Compose and Android Telecom integration. Features live T9 smart-dialer contact & number search with DTMF haptic feedback, Caller ID & Spam Shield lookup, Recents call log with VoIP/Missed filters, Favorites & Speed Dial slots (2-9), Default Dialer role (ROLE_DIALER), and SIP/VoIP HD calling with a full-screen HD In-Call interface.",
+        category: "Communication",
+        version_name: "1.0.1",
+        version_code: 2,
+        size_bytes: 1170692,
+        size_formatted: "1.1 MB",
+        sha256: "3b794073a3ab7123b8b4cba176d824f8058e73d3ad458dba13e4381bfe3b544a",
+        download_url: "https://connecto.fun/downloads/hd-dialer.apk",
+        icon_url: "https://connecto.fun/static/hd_dialer_logo.png?v=1.0.0",
+        accent_color: "#3A86FF",
+        changelog: [
+          "v1.0.1: Automatic runtime permission requests on launch and live onResume sync for Contacts & Call Logs.",
+          "v1.0.1: Fixed TelecomManager/system dialer handoff, added Voicemail long-press (1), and Add Contact buttons on Keypad & Contacts.",
+          "T9 Smart-Dialer & Keypad: Live contact/number matching, DTMF tone & haptic feedback, and long-press speed dial (2-9).",
+          "VoIP / SIP HD & Telecom Integration: ROLE_DIALER support, SIP account configuration (TLS/UDP/TCP), and HD In-Call screen."
+        ],
+        is_essential: false,
+        screenshots: [
+          { url: "https://connecto.fun/static/img/previews/hddialer_1.png?v=1.0.0", caption: "T9 Smart Dialer & Keypad", tag: "DIALER" },
+          { url: "https://connecto.fun/static/img/previews/hddialer_2.png?v=1.0.0", caption: "Recents & Spam Shield Log", tag: "CALL LOG" },
+          { url: "https://connecto.fun/static/img/previews/hddialer_3.png?v=1.0.0", caption: "HD Voice & VoIP In-Call UI", tag: "HD CALL" }
+        ],
+        updated_at: "2026-12-10T06:58:00Z"
       }
     ];
 

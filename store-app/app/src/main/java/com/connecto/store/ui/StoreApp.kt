@@ -1093,7 +1093,7 @@ private fun ClassicCatalogBody(
                                     .border(1.dp, theme.borderHighlight, RoundedCornerShape(12.dp)),
                                 contentAlignment = Alignment.Center
                             ) {
-                                AppIconImage(appId = appState.app.id, appName = appState.app.name)
+                                AppIconImage(appId = appState.app.id, appName = appState.app.name, iconUrl = appState.app.iconUrl)
                             }
 
                             Column(
@@ -1413,7 +1413,7 @@ private fun ClassicAppCard(
                     .border(1.dp, theme.borderHighlight, RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center
             ) {
-                AppIconImage(appId = app.id, appName = app.name)
+                AppIconImage(appId = app.id, appName = app.name, iconUrl = app.iconUrl)
             }
 
             // App Name & Subtitle
@@ -1681,7 +1681,7 @@ private fun ClassicAppDetailView(
                         .border(1.5.dp, theme.borderHighlight, RoundedCornerShape(16.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    AppIconImage(appId = app.id, appName = app.name)
+                    AppIconImage(appId = app.id, appName = app.name, iconUrl = app.iconUrl)
                 }
 
                 Column(
@@ -1957,7 +1957,7 @@ private fun ClassicAppDetailView(
             }
 
             // Visual Application Previews Section (Interactive Horizontal Carousel)
-            AppPreviewCarousel(appId = app.id, appName = app.name)
+            AppPreviewCarousel(appId = app.id, appName = app.name, remoteScreenshots = app.screenshots)
 
             // Interactive Community & User Rating (0ms Optimistic local updates)
             Column(
@@ -2069,8 +2069,27 @@ private fun ClassicAppDetailView(
 
 // ─── Application Previews Carousel & Mockups ─────────────────────────────────
 @Composable
-private fun AppPreviewCarousel(appId: String, appName: String = "") {
-    val previews = remember(appId) { getAppPreviews(appId) }
+private fun AppPreviewCarousel(
+    appId: String,
+    appName: String = "",
+    remoteScreenshots: List<com.connecto.store.model.StoreScreenshot> = emptyList()
+) {
+    val previews = remember(appId, remoteScreenshots) {
+        val localPreviews = getAppPreviews(appId)
+        if (remoteScreenshots.isNotEmpty()) {
+            remoteScreenshots.mapIndexed { idx, sc ->
+                val matchingLocal = localPreviews.getOrNull(idx)?.assetPath ?: ""
+                AppScreenshotPreview(
+                    assetPath = matchingLocal,
+                    caption = sc.caption.ifBlank { localPreviews.getOrNull(idx)?.caption ?: "$appName Preview" },
+                    tag = sc.tag.ifBlank { localPreviews.getOrNull(idx)?.tag ?: "PREVIEW" },
+                    remoteUrl = sc.url
+                )
+            }
+        } else {
+            localPreviews
+        }
+    }
     var selectedIndex by remember { mutableStateOf<Int?>(null) }
     val pagerState = rememberPagerState(pageCount = { previews.size })
 
@@ -2141,7 +2160,8 @@ private fun AppPreviewCarousel(appId: String, appName: String = "") {
 data class AppScreenshotPreview(
     val assetPath: String,
     val caption: String,
-    val tag: String
+    val tag: String,
+    val remoteUrl: String? = null
 )
 
 private fun getAppPreviews(appId: String): List<AppScreenshotPreview> = when (appId.lowercase()) {
@@ -2194,27 +2214,67 @@ private fun getAppPreviews(appId: String): List<AppScreenshotPreview> = when (ap
         AppScreenshotPreview("previews/luminastudio_3.png", "HD Quality & Before/After", "ENHANCE HD"),
         AppScreenshotPreview("previews/luminastudio_4.png", "Extend Canvas & Outpaint", "EXTEND")
     )
+    "ultronai" -> listOf(
+        AppScreenshotPreview("previews/ultronai_1.png", "Hands-Free Ultron Voice Orb", "VOICE"),
+        AppScreenshotPreview("previews/ultronai_2.png", "Multi-Step Phone Actions", "ACTIONS"),
+        AppScreenshotPreview("previews/ultronai_3.png", "Tailscale Server & Memory", "SETTINGS")
+    )
+    "hdmessenger" -> listOf(
+        AppScreenshotPreview("previews/hdmessenger_1.png", "HD Conversations & RCS Inbox", "MESSAGES"),
+        AppScreenshotPreview("previews/hdmessenger_2.png", "Smart OTP Vault & 1-Tap Copy", "OTP VAULT"),
+        AppScreenshotPreview("previews/hdmessenger_3.png", "Lossless RCS Threads & Reactions", "CHAT")
+    )
+    "hddialer" -> listOf(
+        AppScreenshotPreview("previews/hddialer_1.png", "T9 Smart Dialer & Keypad", "DIALER"),
+        AppScreenshotPreview("previews/hddialer_2.png", "Recents & Spam Shield Log", "CALL LOG"),
+        AppScreenshotPreview("previews/hddialer_3.png", "HD Voice & VoIP In-Call UI", "HD CALL")
+    )
     else -> listOf(
         AppScreenshotPreview("previews/ourstore_1.png", "Curated Ecosystem Experience", "ECOSYSTEM")
     )
 }
 
 @Composable
-private fun rememberAssetBitmap(assetPath: String): ImageBitmap? {
+private fun rememberAssetBitmap(assetPath: String, remoteUrl: String? = null): ImageBitmap? {
     val context = LocalContext.current
-    return produceState<ImageBitmap?>(initialValue = null, key1 = assetPath) {
+    return produceState<ImageBitmap?>(initialValue = null, key1 = assetPath, key2 = remoteUrl) {
         value = withContext(Dispatchers.IO) {
-            try {
-                context.assets.open(assetPath).use { inputStream ->
-                    val options = BitmapFactory.Options().apply {
-                        inSampleSize = 2 // Downsampled to 540x1200 for lightning-fast memory & silky 120Hz scrolling
-                        inPreferredConfig = android.graphics.Bitmap.Config.RGB_565
-                    }
-                    BitmapFactory.decodeStream(inputStream, null, options)?.asImageBitmap()
-                }
-            } catch (e: Exception) {
-                null
+            val options = BitmapFactory.Options().apply {
+                inSampleSize = 2
+                inPreferredConfig = android.graphics.Bitmap.Config.RGB_565
             }
+            if (assetPath.isNotBlank()) {
+                val localBmp = try {
+                    context.assets.open(assetPath).use { inputStream ->
+                        BitmapFactory.decodeStream(inputStream, null, options)?.asImageBitmap()
+                    }
+                } catch (_: Exception) { null }
+                if (localBmp != null) return@withContext localBmp
+            }
+            if (!remoteUrl.isNullOrBlank() && (remoteUrl.startsWith("http://") || remoteUrl.startsWith("https://"))) {
+                try {
+                    val cacheDir = java.io.File(context.cacheDir, "store_previews").apply { mkdirs() }
+                    val key = java.security.MessageDigest.getInstance("SHA-256")
+                        .digest(remoteUrl.toByteArray())
+                        .joinToString("") { "%02x".format(it) }
+                    val cachedFile = java.io.File(cacheDir, "$key.png")
+                    if (!cachedFile.exists() || cachedFile.length() == 0L) {
+                        val conn = java.net.URL(remoteUrl).openConnection() as java.net.HttpURLConnection
+                        conn.connectTimeout = 8000
+                        conn.readTimeout = 12000
+                        if (conn.responseCode == 200) {
+                            conn.inputStream.use { inp ->
+                                cachedFile.outputStream().use { out -> inp.copyTo(out) }
+                            }
+                        }
+                        conn.disconnect()
+                    }
+                    if (cachedFile.exists() && cachedFile.length() > 0L) {
+                        return@withContext BitmapFactory.decodeFile(cachedFile.absolutePath, options)?.asImageBitmap()
+                    }
+                } catch (_: Exception) {}
+            }
+            null
         }
     }.value
 }
@@ -2225,7 +2285,7 @@ private fun PhoneMockupCard(
     onClick: () -> Unit = {}
 ) {
     val theme = LocalStoreTheme.current
-    val bitmap = rememberAssetBitmap(preview.assetPath)
+    val bitmap = rememberAssetBitmap(preview.assetPath, preview.remoteUrl)
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -2436,7 +2496,7 @@ private fun ScreenshotLightboxDialog(
                         contentPadding = PaddingValues(horizontal = 28.dp)
                     ) { page ->
                         val preview = previews[page]
-                        val bitmap = rememberAssetBitmap(preview.assetPath)
+                        val bitmap = rememberAssetBitmap(preview.assetPath, preview.remoteUrl)
 
                         Box(
                             modifier = Modifier
@@ -2731,7 +2791,12 @@ private fun ClassicChangelogBox(changelog: List<String>) {
 
 // ─── App Icon Image Helper ───────────────────────────────────────────────────
 @Composable
-internal fun AppIconImage(appId: String, appName: String, modifier: Modifier = Modifier.fillMaxSize()) {
+internal fun AppIconImage(
+    appId: String,
+    appName: String,
+    iconUrl: String? = null,
+    modifier: Modifier = Modifier.fillMaxSize()
+) {
     when (appId.lowercase()) {
         "ourstore" -> {
             OurStoreLogoMark(modifier = modifier)
@@ -2800,17 +2865,53 @@ internal fun AppIconImage(appId: String, appName: String, modifier: Modifier = M
                 contentScale = ContentScale.Crop
             )
         }
+        "ultronai" -> {
+            Image(
+                painter = painterResource(R.drawable.ic_app_ultronai),
+                contentDescription = appName,
+                modifier = modifier.clip(RoundedCornerShape(13.dp)),
+                contentScale = ContentScale.Crop
+            )
+        }
+        "hdmessenger" -> {
+            Image(
+                painter = painterResource(R.drawable.ic_app_hdmessenger),
+                contentDescription = appName,
+                modifier = modifier.clip(RoundedCornerShape(13.dp)),
+                contentScale = ContentScale.Crop
+            )
+        }
+        "hddialer" -> {
+            Image(
+                painter = painterResource(R.drawable.ic_app_hddialer),
+                contentDescription = appName,
+                modifier = modifier.clip(RoundedCornerShape(13.dp)),
+                contentScale = ContentScale.Crop
+            )
+        }
         else -> {
-            Box(
-                modifier = modifier.clip(RoundedCornerShape(13.dp)).background(Color(0xFF334155)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Apps,
+            val remoteIconBitmap = if (!iconUrl.isNullOrBlank() && (iconUrl.startsWith("http://") || iconUrl.startsWith("https://")) && !iconUrl.endsWith(".svg", ignoreCase = true)) {
+                rememberAssetBitmap("", iconUrl)
+            } else null
+            if (remoteIconBitmap != null) {
+                Image(
+                    bitmap = remoteIconBitmap,
                     contentDescription = appName,
-                    tint = Color.White,
-                    modifier = Modifier.size(28.dp)
+                    modifier = modifier.clip(RoundedCornerShape(13.dp)),
+                    contentScale = ContentScale.Crop
                 )
+            } else {
+                Box(
+                    modifier = modifier.clip(RoundedCornerShape(13.dp)).background(Color(0xFF334155)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Apps,
+                        contentDescription = appName,
+                        tint = Color.White,
+                        modifier = Modifier.size(28.dp)
+                    )
+                }
             }
         }
     }

@@ -166,6 +166,9 @@ object StoreNotificationHelper {
             packageName.contains("pdfstudio", ignoreCase = true) -> "PDF Studio"
             packageName.contains("pspgenerator", ignoreCase = true) -> "PSP Generator"
             packageName.contains("luminastudio", ignoreCase = true) -> "Lumina Studio"
+            packageName.contains("ultron", ignoreCase = true) -> "Ultron AI"
+            packageName.contains("hdmessenger", ignoreCase = true) -> "HD Messenger"
+            packageName.contains("hddialer", ignoreCase = true) -> "HD Dialer"
             packageName.contains("connecto", ignoreCase = true) -> "Connecto"
             else -> packageName
         }

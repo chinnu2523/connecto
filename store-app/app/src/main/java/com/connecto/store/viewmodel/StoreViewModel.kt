@@ -771,6 +771,17 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
                     put("changelog", JSONArray(app.changelog))
                     put("is_essential", app.isEssential)
                     put("updated_at", app.updatedAt)
+                    put("sha256", app.sha256 ?: "")
+                    put("icon_url", app.iconUrl ?: "")
+                    val scArr = JSONArray()
+                    app.screenshots.forEach { sc ->
+                        scArr.put(JSONObject().apply {
+                            put("url", sc.url)
+                            put("caption", sc.caption)
+                            put("tag", sc.tag)
+                        })
+                    }
+                    put("screenshots", scArr)
                 }
                 arr.put(obj)
             }
@@ -790,6 +801,23 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
                 if (clArr != null) {
                     for (j in 0 until clArr.length()) cl.add(clArr.getString(j))
                 }
+                val screenshots = mutableListOf<com.connecto.store.model.StoreScreenshot>()
+                val scArr = o.optJSONArray("screenshots")
+                if (scArr != null) {
+                    for (j in 0 until scArr.length()) {
+                        val so = scArr.optJSONObject(j) ?: continue
+                        val sUrl = so.optString("url").trim()
+                        if (sUrl.isNotBlank()) {
+                            screenshots.add(
+                                com.connecto.store.model.StoreScreenshot(
+                                    url = sUrl,
+                                    caption = so.optString("caption"),
+                                    tag = so.optString("tag", "PREVIEW")
+                                )
+                            )
+                        }
+                    }
+                }
                 apps.add(
                     StoreApp(
                         id = o.optString("id"),
@@ -806,7 +834,10 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
                         accentColor = o.optString("accent_color", "#2563EB"),
                         changelog = cl,
                         isEssential = o.optBoolean("is_essential", false),
-                        updatedAt = o.optString("updated_at")
+                        updatedAt = o.optString("updated_at"),
+                        sha256 = o.optString("sha256").ifBlank { null },
+                        iconUrl = o.optString("icon_url").ifBlank { null },
+                        screenshots = screenshots
                     )
                 )
             }
@@ -1008,6 +1039,60 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
             ),
             isEssential = false,
             updatedAt = "2026-12-02T13:45:00Z"
+        ),
+        StoreApp(
+            id = "ultronai",
+            packageName = "com.ultron.assistant",
+            name = "Ultron AI",
+            badge = "Hands-Free Voice Assistant",
+            tagline = "Voice-controlled Android 15 assistant backed by self-hosted Llama on Tailscale",
+            description = "Direct, hands-free voice assistant for Android 15. Operates calls, SMS, WhatsApp, reminders, alarms, apps, media, system toggles, and Q&A.",
+            category = "Productivity",
+            versionName = "1.5.0",
+            versionCode = 6,
+            sizeFormatted = "2.6 MB",
+            downloadUrl = "https://connecto.fun/downloads/ultron-ai.apk",
+            accentColor = "#00E5FF",
+            changelog = listOf("v1.5.0 Auto LAN + Tailscale Connection with hands-free voice orb and multi-step phone actions."),
+            isEssential = false,
+            updatedAt = "2026-12-06T19:43:00Z",
+            iconUrl = "https://connecto.fun/static/ultron_ai_logo.png?v=1.0.0"
+        ),
+        StoreApp(
+            id = "hdmessenger",
+            packageName = "com.hdmessenger.app",
+            name = "HD Messenger",
+            badge = "High-Definition SMS & RCS",
+            tagline = "Crisp high-definition SMS/MMS & RCS messaging with smart OTP vault and reactions",
+            description = "Modern high-definition messaging client for Android built with Jetpack Compose, default SMS role, Smart OTP Vault, and lossless HD attachments.",
+            category = "Communication",
+            versionName = "1.0.0",
+            versionCode = 1,
+            sizeFormatted = "1.1 MB",
+            downloadUrl = "https://connecto.fun/downloads/hd-messenger.apk",
+            accentColor = "#3A86FF",
+            changelog = listOf("Initial Release v1.0.0: High-definition Jetpack Compose messaging UI, ROLE_SMS, and Smart OTP Vault."),
+            isEssential = false,
+            updatedAt = "2026-12-10T06:35:00Z",
+            iconUrl = "https://connecto.fun/static/hd_messenger_logo.png?v=1.0.0"
+        ),
+        StoreApp(
+            id = "hddialer",
+            packageName = "com.hddialer.app",
+            name = "HD Dialer",
+            badge = "High-Definition T9 & VoIP",
+            tagline = "High-definition T9 smart dialer, call log, speed dial, caller ID, and SIP/VoIP HD calling",
+            description = "Modern high-definition phone dialer for Android with live T9 search, Caller ID & Spam Shield, ROLE_DIALER, and SIP/VoIP HD calling.",
+            category = "Communication",
+            versionName = "1.0.1",
+            versionCode = 2,
+            sizeFormatted = "1.1 MB",
+            downloadUrl = "https://connecto.fun/downloads/hd-dialer.apk",
+            accentColor = "#3A86FF",
+            changelog = listOf("v1.0.1: Live Contacts & Call Logs sync, T9 smart dialer, and HD In-Call screen."),
+            isEssential = false,
+            updatedAt = "2026-12-10T06:58:00Z",
+            iconUrl = "https://connecto.fun/static/hd_dialer_logo.png?v=1.0.0"
         )
     )
 }

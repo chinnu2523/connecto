@@ -25,6 +25,9 @@
         <package android:name="com.app.shielddns" />
         <package android:name="com.prismlauncher.app" />
         <package android:name="com.luminastudio.app" />
+        <package android:name="com.ultron.assistant" />
+        <package android:name="com.hdmessenger.app" />
+        <package android:name="com.hddialer.app" />
         <package android:name="com.connecto.store" />
         <intent>
             <action android:name="android.intent.action.MAIN" />

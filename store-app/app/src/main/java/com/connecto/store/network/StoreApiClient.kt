@@ -247,6 +247,23 @@ object StoreApiClient {
             val changelog = mutableListOf<String>()
             val cl: JSONArray? = o.optJSONArray("changelog")
             if (cl != null) for (j in 0 until cl.length()) changelog.add(cl.getString(j))
+            val screenshots = mutableListOf<com.connecto.store.model.StoreScreenshot>()
+            val scArr: JSONArray? = o.optJSONArray("screenshots")
+            if (scArr != null) {
+                for (j in 0 until scArr.length()) {
+                    val so = scArr.optJSONObject(j) ?: continue
+                    val sUrl = so.optString("url").trim()
+                    if (sUrl.isNotBlank()) {
+                        screenshots.add(
+                            com.connecto.store.model.StoreScreenshot(
+                                url = sUrl,
+                                caption = so.optString("caption"),
+                                tag = so.optString("tag", "PREVIEW")
+                            )
+                        )
+                    }
+                }
+            }
             apps.add(
                 StoreApp(
                     id = o.optString("id"),
@@ -264,7 +281,9 @@ object StoreApiClient {
                     changelog = changelog,
                     isEssential = o.optBoolean("is_essential", false),
                     updatedAt = o.optString("updated_at"),
-                    sha256 = o.optString("sha256").ifBlank { null }
+                    sha256 = o.optString("sha256").ifBlank { null },
+                    iconUrl = o.optString("icon_url").ifBlank { null },
+                    screenshots = screenshots
                 )
             )
         }

@@ -1,0 +1,13 @@
+{
+  "package": "com.hdmessenger.app",
+  "releases": [
+    {
+      "version_code": 1,
+      "version_name": "1.0.0",
+      "file": "hd-messenger-v1.0.0-b1.apk",
+      "size_bytes": 1192085,
+      "sha256": "04385b5611caa5f32329d88e1c2aa17714cb11d1c664dffa5e0bf89453e802df",
+      "github_tag": "hd-messenger-v1.0.0"
+    }
+  ]
+}
